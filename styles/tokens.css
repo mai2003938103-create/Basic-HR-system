@@ -95,4 +95,31 @@
   --radius-pill: 999px;
   --font-sans: "Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Type scale for Latin text (html lang="en"). Tailwind's text-* tokens read these. */
+  --text-clock: 40px;        --leading-clock: 48px;
+  --text-stat-value: 30px;   --leading-stat-value: 38px;
+  --text-stat-money: 26px;   --leading-stat-money: 38px;
+  --text-page-title: 28px;   --leading-page-title: 40px;
+  --text-section-title: 20px; --leading-section-title: 30px;
+  --text-subhead: 16px;      --leading-subhead: 26px;
+  --text-body: 15px;         --leading-body: 24px;
+  --text-body-sm: 13px;      --leading-body-sm: 21px;
+  --text-label: 14px;        --leading-label: 22px;
+  --text-caption: 12px;      --leading-caption: 18px;
+}
+
+/* Lao: vowels and tone marks stack above and below the consonant, so running text needs about 1.7x line height
+   (headings about 1.5x), and below 14px the marks blur together, so the small sizes step up by 1px. */
+html:lang(lo) {
+  --leading-clock: 52px;
+  --leading-stat-value: 42px;
+  --leading-stat-money: 40px;
+  --leading-page-title: 42px;
+  --leading-section-title: 32px;
+  --leading-subhead: 28px;
+  --text-body: 16px;         --leading-body: 28px;
+  --text-body-sm: 14px;      --leading-body-sm: 24px;
+  --text-label: 15px;        --leading-label: 26px;
+  --text-caption: 13px;      --leading-caption: 22px;
 }

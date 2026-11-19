@@ -53,9 +53,9 @@ typography:
     lineHeight: "30px"
   body:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "15px"
+    fontSize: "16px"
     fontWeight: 400
-    lineHeight: "24px"
+    lineHeight: "28px"
   label:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
     fontSize: "14px"
@@ -182,18 +182,25 @@ components:
 **Character:** ຮູບແບບ sans-serif ທີ່ທັນສະໄໝ ແລະ ອ່ານງ່າຍ; Noto Sans Lao ຮອງຮັບຮູບຊົງຕົວອັກສອນລາວ, Noto Sans ຈັດການອັກສອນລາຕິນ ແລະ ຕົວເລກ.
 
 ### Hierarchy
-- **Display** (700, 30px / 38px): ຕົວເລກສະຖິຕິ ແລະ ຄ່າສຳຄັນ.
-- **Headline** (600, 28px / 40px): ຫົວຂໍ້ຫຼັກຂອງໜ້າ.
-- **Title** (600, 20px / 30px): ຫົວຂໍ້ card ແລະ dialog.
-- **Subhead** (600, 16px / 26px): ຫົວຂໍ້ກຸ່ມຟອມ ແລະ ຫົວຂໍ້ຍ່ອຍ.
-- **Body** (400, 15px / 24px): ຂໍ້ຄວາມຫຼັກ, ຄ່າໃນຟອມ ແລະ cell.
-- **Label** (500, 14px / 22px): ປ້າຍກຳກັບ, ປຸ່ມ, ແຖບນຳທາງ.
-- **Caption** (600, 12px / 18px): badge, ຫົວຕາຕະລາງ ແລະ ຂໍ້ຄວາມປະກອບ.
-- **Clock** (700, 40px / 48px): ໂມງສົດໃນກາດ check-in ເທົ່ານັ້ນ (`text-clock`).
-- **Stat Money** (700, 26px / 38px): ຈຳນວນເງິນກີບໃນກາດສະຖິຕິ, ນ້ອຍກວ່າ Display ໜຶ່ງຂັ້ນ ເພື່ອໃຫ້ຕົວເລກ 10 ຫຼັກຢູ່ແຖວດຽວໃນ 4 ຖັນ (`text-stat-money`).
+ຂະໜາດ / line-height ມີສອງຊຸດ: **ລາວ** (`html lang="lo"`) ແລະ ອັງກິດ. ຄ່າຢູ່ໃນ `styles/tokens.css` (`--text-*`, `--leading-*`); class `text-body` ແລະ ອື່ນໆ ອ່ານຈາກນັ້ນ ແລະ ປ່ຽນເອງເມື່ອປ່ຽນພາສາ.
+
+| Token | ນ້ຳໜັກ | ລາວ | ອັງກິດ | ໃຊ້ກັບ |
+|---|---|---|---|---|
+| Display (`stat-value`) | 700 | 30 / 42 | 30 / 38 | ຕົວເລກສະຖິຕິ ແລະ ຄ່າສຳຄັນ |
+| Stat Money (`stat-money`) | 700 | 26 / 40 | 26 / 38 | ຈຳນວນເງິນກີບໃນກາດສະຖິຕິ (10 ຫຼັກຢູ່ແຖວດຽວໃນ 4 ຖັນ) |
+| Headline (`page-title`) | 600 | 28 / 42 | 28 / 40 | ຫົວຂໍ້ຫຼັກຂອງໜ້າ |
+| Title (`section-title`) | 600 | 20 / 32 | 20 / 30 | ຫົວຂໍ້ card ແລະ dialog |
+| Subhead | 600 | 16 / 28 | 16 / 26 | ຫົວຂໍ້ກຸ່ມຟອມ ແລະ ຫົວຂໍ້ຍ່ອຍ |
+| Body | 400 | 16 / 28 | 15 / 24 | ຂໍ້ຄວາມຫຼັກ, ຄ່າໃນຟອມ ແລະ cell |
+| Body small (`body-sm`) | 400 | 14 / 24 | 13 / 21 | ຂໍ້ຄວາມປະກອບ, meta |
+| Label | 500 | 15 / 26 | 14 / 22 | ປ້າຍກຳກັບ, ປຸ່ມ, ແຖບນຳທາງ |
+| Caption | 600 | 13 / 22 | 12 / 18 | badge, ຫົວຕາຕະລາງ |
+| Clock | 700 | 40 / 52 | 40 / 48 | ໂມງສົດໃນກາດ check-in ເທົ່ານັ້ນ |
 
 ### Named Rules
-**The Lao-Line-Height Rule.** ຮັກສາ line-height ປະມານ 1.4–1.6 ແລະ ຢ່າຕັດຄວາມສູງຂໍ້ຄວາມ ເພາະສະຫຼະ ແລະ ວັນນະຍຸດລາວມີສ່ວນຊ້ອນເທິງ/ລຸ່ມ.
+**The Lao-Line-Height Rule.** ສະຫຼະ ແລະ ວັນນະຍຸດລາວຊ້ອນຢູ່ເທິງ ແລະ ລຸ່ມພະຍັນຊະນະ (ເຊັ່ນ ເຂົ້າ, ຫຼື, ກູ້), ສະນັ້ນຂໍ້ຄວາມລາວໃຊ້ line-height ປະມານ **1.7** ສຳລັບເນື້ອຄວາມ ແລະ **1.5** ສຳລັບຫົວຂໍ້. ຢ່າໃຊ້ `leading-*` ຫຼື ຄວາມສູງຄົງທີ່ທີ່ຕັດຂໍ້ຄວາມ; ໃຊ້ text token ສະເໝີ.
+
+**The Lao-Minimum-Size Rule.** ຂໍ້ຄວາມລາວບໍ່ນ້ອຍກວ່າ **13px** (caption) ແລະ ຂໍ້ຄວາມທີ່ຕ້ອງອ່ານແທ້ບໍ່ນ້ອຍກວ່າ **14px**: ນ້ອຍກວ່ານັ້ນ ວັນນະຍຸດຈະມົວ ແລະ ຕິດກັນ. ຢ່າໃຊ້ letter-spacing ຫຼື uppercase ກັບຂໍ້ຄວາມລາວ.
 
 ## Layout
 
