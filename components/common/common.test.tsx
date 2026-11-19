@@ -25,6 +25,16 @@ describe('SidebarNav', () => {
     expect(keysShown()).toEqual(['dashboard', 'employees', 'departments', 'positions', 'attendance', 'leave', 'profile']);
   });
 
+  it('lists the reports under Reports, open on a report page with the current one marked', async () => {
+    navigation.reset('/reports?tab=leave');
+    render(<SidebarNav can={(p) => p !== 'payroll.read'} />);
+    expect(keysShown().filter((k) => k?.startsWith('reports-'))).toEqual(['reports-headcount', 'reports-attendance', 'reports-leave']);
+    expect(screen.getByRole('link', { name: 'ລາຍງານການລາວຽກ' })).toHaveAttribute('aria-current', 'page');
+    await userEvent.click(screen.getByRole('button', { name: 'ປິດລາຍການຍ່ອຍ ລາຍງານ' }));
+    expect(screen.queryByRole('link', { name: 'ລາຍງານການລາວຽກ' })).toBeNull();
+    navigation.reset('/');
+  });
+
   it('shows every Stage 1 item to a super admin', () => {
     render(<><SidebarNav can={() => true} /></>);
     expect(keysShown()).toEqual(NAV_ITEMS.map((i) => i.key));

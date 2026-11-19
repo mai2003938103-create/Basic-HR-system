@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Checkbox } from '../../components/ui/checkbox';
 import { Input } from '../../components/ui/input';
+import { TimeInput } from '../../components/common/inputs';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../components/ui/tabs';
 import { useQuery } from '../../hooks/useQuery';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
@@ -69,10 +70,22 @@ function useDirty(current: unknown, initial: unknown, onDirty: (d: boolean) => v
   return dirty;
 }
 
-function useSave(path: string, onSaved: (s: FullSettings) => void) {
+/** Field error by API path; a nested error (e.g. "workingDays.6") shows on its parent field. */
+const errorFor = (errors: Record<string, string>, field: string) => errors[field] ?? Object.entries(errors).find(([k]) => k.startsWith(`${field}.`))?.[1];
+
+/**
+ * Saves one settings section. On a validation error each field shows its own message, the toast names the fields
+ * (labels: API field → label key), and the first one is scrolled into view and focused.
+ */
+function useSave(path: string, onSaved: (s: FullSettings) => void, labels: Record<string, string> = {}) {
   const { t } = useTranslation();
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const showFirstError = () => requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>('[aria-invalid="true"], [data-invalid="true"]');
+    el?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (el?.matches('input, textarea, button')) el.focus({ preventScroll: true });
+  });
   const save = async (body: unknown) => {
     setBusy(true);
     setErrors({});
@@ -84,12 +97,14 @@ function useSave(path: string, onSaved: (s: FullSettings) => void) {
     } catch (e) {
       const info = apiError(e);
       setErrors(info.fieldErrors);
-      toast.error(t(info.messageKey));
+      const names = [...new Set(Object.keys(info.fieldErrors).map((k) => labels[k] ?? labels[k.split('.')[0]]).filter(Boolean))].map((k) => t(k));
+      toast.error(names.length ? t('errors.validation.checkFields', { fields: names.join(', ') }) : t(info.messageKey));
+      if (Object.keys(info.fieldErrors).length) showFirstError();
     } finally {
       setBusy(false);
     }
   };
-  return { busy, errors, save };
+  return { busy, errors: new Proxy(errors, { get: (e, k: string) => errorFor(e, k) }) as Record<string, string | undefined>, save };
 }
 
 function CompanyTab({ s, onSaved, onDirty }: TabProps) {
@@ -98,7 +113,10 @@ function CompanyTab({ s, onSaved, onDirty }: TabProps) {
     addressLo: s.addressLo ?? '', addressEn: s.addressEn ?? '', taxId: s.taxId ?? '', phone: s.phone ?? '', email: s.email ?? '', currencyCode: s.currencyCode, currencySymbol: s.currencySymbol }));
   const [f, setF] = useState(initial);
   const dirty = useDirty(f, initial, onDirty);
-  const { busy, errors, save } = useSave('/settings/company', onSaved);
+  const { busy, errors, save } = useSave('/settings/company', onSaved, {
+    companyNameLo: 'settings.nameLo', companyNameEn: 'settings.nameEn', addressLo: 'settings.addressLo', addressEn: 'settings.addressEn', taxId: 'settings.taxId',
+    phone: 'settings.phone', email: 'settings.email', currencyCode: 'settings.currencyCode', currencySymbol: 'settings.currencySymbol',
+  });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
   return (
     <>
@@ -106,14 +124,14 @@ function CompanyTab({ s, onSaved, onDirty }: TabProps) {
       <div className="grid gap-4 md:grid-cols-2">
         <FormField label={t('settings.nameLo')} required error={errors.companyNameLo}><Input value={f.companyNameLo} onChange={set('companyNameLo')} /></FormField>
         <FormField label={t('settings.nameEn')} required error={errors.companyNameEn}><Input value={f.companyNameEn} onChange={set('companyNameEn')} /></FormField>
-        <FormField label={t('settings.addressLo')}><Input value={f.addressLo} onChange={set('addressLo')} /></FormField>
-        <FormField label={t('settings.addressEn')}><Input value={f.addressEn} onChange={set('addressEn')} /></FormField>
-        <FormField label={t('settings.taxId')} hint={t('settings.taxIdHint')}><Input value={f.taxId} onChange={set('taxId')} /></FormField>
-        <FormField label={t('settings.phone')}><Input value={f.phone} onChange={set('phone')} /></FormField>
-        <FormField label={t('settings.email')}><Input type="email" value={f.email} onChange={set('email')} /></FormField>
+        <FormField label={t('settings.addressLo')} error={errors.addressLo}><Input value={f.addressLo} onChange={set('addressLo')} /></FormField>
+        <FormField label={t('settings.addressEn')} error={errors.addressEn}><Input value={f.addressEn} onChange={set('addressEn')} /></FormField>
+        <FormField label={t('settings.taxId')} hint={t('settings.taxIdHint')} error={errors.taxId}><Input value={f.taxId} onChange={set('taxId')} /></FormField>
+        <FormField label={t('settings.phone')} error={errors.phone}><Input value={f.phone} onChange={set('phone')} /></FormField>
+        <FormField label={t('settings.email')} error={errors.email}><Input type="email" value={f.email} onChange={set('email')} /></FormField>
         <div className="grid grid-cols-2 gap-4">
-          <FormField label={t('settings.currencyCode')}><Input value={f.currencyCode} onChange={set('currencyCode')} maxLength={3} /></FormField>
-          <FormField label={t('settings.currencySymbol')}><Input value={f.currencySymbol} onChange={set('currencySymbol')} maxLength={3} /></FormField>
+          <FormField label={t('settings.currencyCode')} error={errors.currencyCode}><Input value={f.currencyCode} onChange={set('currencyCode')} maxLength={3} /></FormField>
+          <FormField label={t('settings.currencySymbol')} error={errors.currencySymbol}><Input value={f.currencySymbol} onChange={set('currencySymbol')} maxLength={3} /></FormField>
         </div>
       </div>
     </Section>
@@ -128,12 +146,15 @@ function WorkTimeTab({ s, onSaved, onDirty }: TabProps) {
   const [initial] = useState(() => ({ workingDays: s.workingDays, workStart: s.workStart, workEnd: s.workEnd, breakStart: s.breakStart ?? '12:00', breakEnd: s.breakEnd ?? '13:30', lateGraceMinutes: String(s.lateGraceMinutes), halfDayMinutes: String(s.halfDayMinutes) }));
   const [f, setF] = useState(initial);
   const dirty = useDirty(f, initial, onDirty);
-  const { busy, errors, save } = useSave('/settings/work-time', onSaved);
+  const { busy, errors, save } = useSave('/settings/work-time', onSaved, {
+    workingDays: 'settings.workingDays', workStart: 'settings.workStart', workEnd: 'settings.workEnd', breakStart: 'settings.breakStart', breakEnd: 'settings.breakEnd',
+    lateGraceMinutes: 'settings.lateGrace', halfDayMinutes: 'settings.halfDay',
+  });
   const toggle = (d: number) => setF((x) => ({ ...x, workingDays: x.workingDays.includes(d) ? x.workingDays.filter((y) => y !== d) : [...x.workingDays, d].sort() }));
   return (
     <>
       <Section title={t('settings.workTime')}>
-        <fieldset className="mb-6">
+        <fieldset className="mb-6" data-invalid={errors.workingDays ? true : undefined}>
           <legend className="mb-2 text-label">{t('settings.workingDays')}</legend>
           <div className="flex flex-wrap gap-2">
             {DAYS.map((d) => (
@@ -146,14 +167,14 @@ function WorkTimeTab({ s, onSaved, onDirty }: TabProps) {
           {errors.workingDays && <p className="mt-2 text-body-sm text-danger-text">{t(errors.workingDays)}</p>}
         </fieldset>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <FormField label={t('settings.workStart')}><Input type="time" value={f.workStart} onChange={(e) => setF((x) => ({ ...x, workStart: e.target.value }))} /></FormField>
-          <FormField label={t('settings.workEnd')} error={errors.workEnd}><Input type="time" value={f.workEnd} onChange={(e) => setF((x) => ({ ...x, workEnd: e.target.value }))} /></FormField>
-          <FormField label={t('settings.lateGrace')} hint={t('settings.lateGraceHint')}><Input type="number" min={0} max={120} value={f.lateGraceMinutes} onChange={(e) => setF((x) => ({ ...x, lateGraceMinutes: e.target.value }))} /></FormField>
-          <FormField label={t('settings.halfDay')} hint={t('settings.halfDayHint')}><Input type="number" min={60} max={480} step={30} value={f.halfDayMinutes} onChange={(e) => setF((x) => ({ ...x, halfDayMinutes: e.target.value }))} /></FormField>
+          <FormField label={t('settings.workStart')} error={errors.workStart}><TimeInput value={f.workStart} onChange={(e) => setF((x) => ({ ...x, workStart: e.target.value }))} /></FormField>
+          <FormField label={t('settings.workEnd')} error={errors.workEnd}><TimeInput value={f.workEnd} onChange={(e) => setF((x) => ({ ...x, workEnd: e.target.value }))} /></FormField>
+          <FormField label={t('settings.lateGrace')} hint={t('settings.lateGraceHint')} error={errors.lateGraceMinutes}><Input type="number" min={0} max={120} value={f.lateGraceMinutes} onChange={(e) => setF((x) => ({ ...x, lateGraceMinutes: e.target.value }))} /></FormField>
+          <FormField label={t('settings.halfDay')} hint={t('settings.halfDayHint')} error={errors.halfDayMinutes}><Input type="number" min={60} max={480} step={30} value={f.halfDayMinutes} onChange={(e) => setF((x) => ({ ...x, halfDayMinutes: e.target.value }))} /></FormField>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <FormField label={t('settings.breakStart')} error={errors.breakStart} hint={t('settings.breakHint')}><Input type="time" value={f.breakStart} onChange={(e) => setF((x) => ({ ...x, breakStart: e.target.value }))} /></FormField>
-          <FormField label={t('settings.breakEnd')} error={errors.breakEnd}><Input type="time" value={f.breakEnd} onChange={(e) => setF((x) => ({ ...x, breakEnd: e.target.value }))} /></FormField>
+          <FormField label={t('settings.breakStart')} error={errors.breakStart} hint={t('settings.breakHint')}><TimeInput value={f.breakStart} onChange={(e) => setF((x) => ({ ...x, breakStart: e.target.value }))} /></FormField>
+          <FormField label={t('settings.breakEnd')} error={errors.breakEnd}><TimeInput value={f.breakEnd} onChange={(e) => setF((x) => ({ ...x, breakEnd: e.target.value }))} /></FormField>
         </div>
       </Section>
       <Section title={t('settings.leaveAndHolidays')}>
@@ -163,7 +184,7 @@ function WorkTimeTab({ s, onSaved, onDirty }: TabProps) {
           <Button variant="outline" asChild><Link to="/leave?tab=holidays">{t('leave.holidays')}<ArrowRight /></Link></Button>
         </div>
       </Section>
-      <SaveBar dirty={dirty} busy={busy} onSave={() => save(f)} />
+      <SaveBar dirty={dirty} busy={busy} onSave={() => save({ ...f, lateGraceMinutes: Number(f.lateGraceMinutes), halfDayMinutes: Number(f.halfDayMinutes) })} />
     </>
   );
 }
@@ -192,7 +213,10 @@ function PayrollTab({ s, onSaved, onDirty }: TabProps) {
   const [brackets, setBrackets] = useState(initialBrackets);
   const dirty = useDirty({ f, brackets }, { f: initialF, brackets: initialBrackets }, onDirty);
   const [sample, setSample] = useState('6000000');
-  const { busy, errors, save } = useSave('/settings/payroll', onSaved);
+  const { busy, errors, save } = useSave('/settings/payroll', onSaved, {
+    payDay: 'settings.payDay', workDaysPerMonth: 'settings.workDaysPerMonth', 'overtime.weekdayRate': 'settings.overtimeRate', 'overtime.restDayRate': 'settings.overtimeRestRate',
+    'socialSecurity.employeeRate': 'settings.ssEmployee', 'socialSecurity.employerRate': 'settings.ssEmployer', 'socialSecurity.ceiling': 'settings.ssCeiling', incomeTax: 'settings.taxBrackets',
+  });
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF((x) => ({ ...x, [k]: e.target.value }));
   const parsed: TaxBracket[] = useMemo(() => brackets.map((b) => ({ upTo: b.upTo === '' ? null : Number(b.upTo), rate: Number(b.rate) })), [brackets]);
   const cur = { code: s.currencyCode, symbol: s.currencySymbol };
@@ -240,17 +264,17 @@ function PayrollTab({ s, onSaved, onDirty }: TabProps) {
       />
       <Section title={t('settings.payrollGeneral')}>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <FormField label={t('settings.payDay')} hint={t('settings.payDayHint')}><Input type="number" min={1} max={31} value={f.payDay} onChange={set('payDay')} /></FormField>
-          <FormField label={t('settings.workDaysPerMonth')} hint={t('settings.workDaysPerMonthHint')}><Input type="number" min={20} max={31} value={f.workDaysPerMonth} onChange={set('workDaysPerMonth')} /></FormField>
+          <FormField label={t('settings.payDay')} hint={t('settings.payDayHint')} error={errors.payDay}><Input type="number" min={1} max={31} value={f.payDay} onChange={set('payDay')} /></FormField>
+          <FormField label={t('settings.workDaysPerMonth')} hint={t('settings.workDaysPerMonthHint')} error={errors.workDaysPerMonth}><Input type="number" min={20} max={31} value={f.workDaysPerMonth} onChange={set('workDaysPerMonth')} /></FormField>
           <FormField label={t('settings.overtimeRate')} hint={t('settings.overtimeRateHint')} error={errors['overtime.weekdayRate']}><Input type="number" min={100} max={1000} step={10} value={f.weekdayRate} onChange={set('weekdayRate')} /></FormField>
           <FormField label={t('settings.overtimeRestRate')} hint={t('settings.overtimeRateHint')} error={errors['overtime.restDayRate']}><Input type="number" min={100} max={1000} step={10} value={f.restDayRate} onChange={set('restDayRate')} /></FormField>
         </div>
       </Section>
       <Section title={t('settings.socialSecurity')}>
         <div className="grid gap-4 sm:grid-cols-3">
-          <FormField label={t('settings.ssEmployee')}><Input type="number" min={0} max={20} step={0.1} value={f.ssEmployeeRate} onChange={set('ssEmployeeRate')} /></FormField>
-          <FormField label={t('settings.ssEmployer')}><Input type="number" min={0} max={20} step={0.1} value={f.ssEmployerRate} onChange={set('ssEmployerRate')} /></FormField>
-          <FormField label={t('settings.ssCeiling')} hint={t('settings.ssCeilingHint')}><Input type="number" min={0} step={100000} value={f.ssCeiling} onChange={set('ssCeiling')} /></FormField>
+          <FormField label={t('settings.ssEmployee')} error={errors['socialSecurity.employeeRate']}><Input type="number" min={0} max={20} step={0.1} value={f.ssEmployeeRate} onChange={set('ssEmployeeRate')} /></FormField>
+          <FormField label={t('settings.ssEmployer')} error={errors['socialSecurity.employerRate']}><Input type="number" min={0} max={20} step={0.1} value={f.ssEmployerRate} onChange={set('ssEmployerRate')} /></FormField>
+          <FormField label={t('settings.ssCeiling')} hint={t('settings.ssCeilingHint')} error={errors['socialSecurity.ceiling']}><Input type="number" min={0} step={100000} value={f.ssCeiling} onChange={set('ssCeiling')} /></FormField>
         </div>
       </Section>
       <Section title={t('settings.taxBrackets')}>
@@ -280,7 +304,7 @@ function PayrollTab({ s, onSaved, onDirty }: TabProps) {
             </tbody>
           </table>
         </div>
-        {errors['incomeTax.brackets'] && <p className="mt-2 text-body-sm text-danger-text">{t(errors['incomeTax.brackets'])}</p>}
+        {errors['incomeTax.brackets'] && <p data-invalid="true" className="mt-2 text-body-sm text-danger-text">{t(errors['incomeTax.brackets'])}</p>}
         <Button variant="ghost" size="sm" className="mt-3" onClick={() => setBrackets((x) => [...x.slice(0, -1), { upTo: '', rate: '' }, x[x.length - 1]])}><Plus />{t('settings.addBracket')}</Button>
 
         <div className="mt-6 rounded-sm bg-primary-tint p-4">
@@ -312,8 +336,18 @@ export function SettingsPage() {
   useEffect(() => { if (q.data) setS(q.data); }, [q.data]);
   useUnsavedChanges(dirty);
   const tabs = ['company', 'workTime', 'payroll'];
-  const tab = tabs.includes(sp.get('tab') ?? '') ? sp.get('tab')! : tabs[0];
-  const go = (v: string) => { setDirty(false); setSp(() => new URLSearchParams({ tab: v }), { replace: true }); };
+  const urlTab = tabs.includes(sp.get('tab') ?? '') ? sp.get('tab')! : tabs[0];
+  const [tab, setTab] = useState(urlTab);
+  const go = (v: string) => { setDirty(false); setTab(v); setSp(() => new URLSearchParams({ tab: v }), { replace: true }); };
+  // A sidebar link changes the URL directly: switch, or with unsaved edits put the URL back and ask first.
+  useEffect(() => {
+    if (urlTab === tab) return;
+    if (dirty) {
+      setPendingTab(urlTab);
+      setSp(() => new URLSearchParams({ tab }), { replace: true });
+    } else setTab(urlTab);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [urlTab]);
   const saved = (next: FullSettings) => { setS(next); setVersion((n) => n + 1); };
   const tabKey = `${tab}-${version}`;
   return (
@@ -321,7 +355,8 @@ export function SettingsPage() {
       <PageHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
       {q.error ? <ErrorState onRetry={q.reload} message={apiError(q.error).messageKey} /> : !s ? <LoadingState rows={5} /> : (
         <Tabs value={tab} onValueChange={(v) => (dirty ? setPendingTab(v) : go(v))}>
-          <TabsList>{tabs.map((k) => <TabsTrigger key={k} value={k}>{t(`settings.tabs.${k}`)}</TabsTrigger>)}</TabsList>
+          {/* The sidebar lists these pages; the tab bar stays only for the icon-only sidebar (768–1023px). */}
+          <TabsList className="hidden md:flex lg:hidden">{tabs.map((k) => <TabsTrigger key={k} value={k}>{t(`settings.tabs.${k}`)}</TabsTrigger>)}</TabsList>
           <TabsContent value="company"><CompanyTab key={tabKey} s={s} onSaved={saved} onDirty={setDirty} /></TabsContent>
           <TabsContent value="workTime"><WorkTimeTab key={tabKey} s={s} onSaved={saved} onDirty={setDirty} /></TabsContent>
           <TabsContent value="payroll"><PayrollTab key={tabKey} s={s} onSaved={saved} onDirty={setDirty} /></TabsContent>

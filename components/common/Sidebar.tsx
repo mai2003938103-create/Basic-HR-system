@@ -1,4 +1,6 @@
-import { NavLink } from '@/lib/router';
+import { ChevronDown } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, useLocation } from '@/lib/router';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { visibleNav } from '../../lib/permissions';
@@ -11,7 +13,62 @@ export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: 
   const system = items.filter((i) => i.section === 'system');
   const tail = items.filter((i) => i.key === 'profile');
 
-  const link = (i: (typeof items)[number]) => (
+  const { pathname, search } = useLocation();
+  const currentTab = new URLSearchParams(search).get('tab');
+  // Groups the user opened by hand; a group is also open while one of its pages is shown.
+  const [opened, setOpened] = useState<Record<string, boolean>>({});
+
+  // Slightly shorter items on short screens (laptops at 125–150% scaling) so the whole menu usually fits.
+  const row = 'flex h-10 shrink-0 items-center gap-3 rounded-pill px-3 text-label transition-colors focus-visible:outline-on-secondary [@media(max-height:760px)]:h-9';
+  const idle = 'text-on-secondary-muted hover:bg-white/10 hover:text-on-secondary';
+  const current = 'bg-surface-card font-semibold text-primary-hover';
+
+  const link = (i: (typeof items)[number]) => {
+    const children = collapsed ? [] : (i.children ?? []).filter((c) => !c.permission || can(c.permission));
+    if (children.length) {
+      const inside = pathname === i.to;
+      const open = opened[i.key] ?? inside;
+      const activeTab = inside ? (children.some((c) => c.tab === currentTab) ? currentTab : children[0].tab) : null;
+      const subId = `nav-${i.key}-sub`;
+      return (
+        <div key={i.key} className="flex flex-col gap-1">
+          <div className={cn('relative flex items-center rounded-pill', inside ? 'font-semibold text-on-secondary' : idle)}>
+            <NavLink to={`${i.to}?tab=${children[0].tab}`} data-key={i.key} onClick={() => { setOpened((o) => ({ ...o, [i.key]: true })); onNavigate?.(); }} className={cn(row, 'flex-1 pr-10 hover:bg-white/10', inside && 'font-semibold text-on-secondary')} aria-current={undefined}>
+              <i.icon className="size-5 shrink-0" aria-hidden />
+              <span className="flex-1">{t(`nav.${i.key}`)}</span>
+            </NavLink>
+            <button
+              type="button"
+              aria-expanded={open}
+              aria-controls={subId}
+              aria-label={t(open ? 'common.collapse' : 'common.expand', { name: t(`nav.${i.key}`) })}
+              onClick={() => setOpened((o) => ({ ...o, [i.key]: !open }))}
+              className="absolute right-1 grid size-8 place-items-center rounded-pill hover:bg-white/15 focus-visible:outline-on-secondary"
+            >
+              <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
+            </button>
+          </div>
+          {open && (
+            <ul id={subId} className="flex flex-col gap-1">
+              {children.map((c) => (
+                <li key={c.tab}>
+                  <NavLink
+                    to={`${i.to}?tab=${c.tab}`}
+                    data-key={`${i.key}-${c.tab}`}
+                    onClick={onNavigate}
+                    aria-current={activeTab === c.tab ? 'page' : undefined}
+                    className={cn(row, 'pl-11 text-body-sm', activeTab === c.tab ? current : idle)}
+                  >
+                    {t(`${i.key}.tabs.${c.tab}`)}
+                  </NavLink>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      );
+    }
+    return (
     <NavLink
       key={i.key}
       to={i.to}
@@ -19,13 +76,7 @@ export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: 
       data-key={i.key}
       title={collapsed ? t(`nav.${i.key}`) : undefined}
       onClick={onNavigate}
-      className={({ isActive }) =>
-        cn(
-          'flex h-10 items-center gap-3 rounded-pill px-3 text-label transition-colors focus-visible:outline-on-secondary',
-          collapsed && 'justify-center px-0',
-          isActive ? 'bg-surface-card font-semibold text-primary-hover' : 'text-on-secondary-muted hover:bg-white/10 hover:text-on-secondary',
-        )
-      }
+      className={({ isActive }) => cn(row, collapsed && 'justify-center px-0', isActive ? current : idle)}
     >
       <span className="relative shrink-0">
         <i.icon className="size-5" aria-hidden />
@@ -38,7 +89,8 @@ export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: 
         </span>
       ) : null}
     </NavLink>
-  );
+    );
+  };
 
   return (
     <nav aria-label={t('common.menu')} className="flex flex-col gap-1">
@@ -54,7 +106,7 @@ export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: 
 export function Brand({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useTranslation();
   return (
-    <div className={cn('flex items-center gap-3 px-2 pb-4 pt-2', collapsed && 'justify-center px-0')}>
+    <div className={cn('flex items-center gap-3 px-2 pb-4 pt-2 [@media(max-height:760px)]:pb-3 [@media(max-height:760px)]:pt-0', collapsed && 'justify-center px-0')}>
       <img src="/systory-logo.jpg" alt="Systory" className="size-10 shrink-0 rounded-sm bg-white object-contain" />
       {!collapsed && (
         <span className="min-w-0">
@@ -66,17 +118,27 @@ export function Brand({ collapsed = false }: { collapsed?: boolean }) {
   );
 }
 
-/** Desktop/tablet sidebar: full at ≥1024px, icons only 768–1023px, hidden below (drawer instead). */
+/**
+ * Desktop/tablet sidebar: full at ≥1024px, icons only 768–1023px, hidden below (drawer instead).
+ * The brand stays put and only the menu scrolls, with a thin light scrollbar; reaching its end never scrolls the page,
+ * and the current page's item is brought into view on navigation.
+ */
 export function Sidebar({ can, badges }: { can: (p: string) => boolean; badges?: Record<string, number> }) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const active = [...(scroller.current?.querySelectorAll<HTMLElement>('[aria-current="page"]') ?? [])].find((el) => el.offsetParent !== null);
+    active?.scrollIntoView?.({ block: 'nearest' });
+  }, [pathname]);
   return (
-    <aside className="sticky top-0 hidden h-screen shrink-0 flex-col overflow-y-auto bg-brand p-4 md:flex md:w-[72px] lg:w-[248px]">
-      <div className="lg:hidden">
-        <Brand collapsed />
-        <SidebarNav can={can} collapsed badges={badges} />
+    <aside className="sticky top-0 hidden print:!hidden h-screen shrink-0 flex-col bg-brand md:flex md:w-[72px] lg:w-[248px]">
+      <div className="shrink-0 px-4 pt-4">
+        <div className="lg:hidden"><Brand collapsed /></div>
+        <div className="hidden lg:block"><Brand /></div>
       </div>
-      <div className="hidden lg:block">
-        <Brand />
-        <SidebarNav can={can} badges={badges} />
+      <div ref={scroller} className="sidebar-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
+        <div className="lg:hidden"><SidebarNav can={can} collapsed badges={badges} /></div>
+        <div className="hidden lg:block"><SidebarNav can={can} badges={badges} /></div>
       </div>
     </aside>
   );

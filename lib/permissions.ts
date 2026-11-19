@@ -6,6 +6,10 @@ export interface NavItem {
   icon: LucideIcon;
   permission?: string;
   section?: 'system';
+  /** Sub-pages shown under the item in the sidebar, chosen by the page's ?tab= value (the first is the default). */
+  children?: { tab: string; permission?: string }[];
+  /** The child labels are full page names (e.g. "Leave report"), so the header shows the child alone. */
+  childrenNamed?: boolean;
 }
 
 /** Modules in the Design System's sidebar order. */
@@ -19,10 +23,17 @@ export const NAV_ITEMS: NavItem[] = [
   // Stage 2 (design-first): hidden until the backend grants these permissions.
   { key: 'payroll', to: '/payroll', icon: Wallet, permission: 'payroll.read' },
   { key: 'payslips', to: '/payslips', icon: ReceiptText, permission: 'payslip.self' },
-  { key: 'reports', to: '/reports', icon: BarChart3, permission: 'report.view' },
+  {
+    key: 'reports', to: '/reports', icon: BarChart3, permission: 'report.view',
+    children: [{ tab: 'headcount' }, { tab: 'attendance' }, { tab: 'leave' }, { tab: 'payroll', permission: 'payroll.read' }],
+    childrenNamed: true,
+  },
   { key: 'users', to: '/users', icon: UsersRound, permission: 'user.read', section: 'system' },
   { key: 'roles', to: '/roles', icon: ShieldCheck, permission: 'role.manage', section: 'system' },
-  { key: 'settings', to: '/settings', icon: Settings, permission: 'settings.manage', section: 'system' },
+  {
+    key: 'settings', to: '/settings', icon: Settings, permission: 'settings.manage', section: 'system',
+    children: [{ tab: 'company' }, { tab: 'workTime' }, { tab: 'payroll' }],
+  },
   { key: 'profile', to: '/profile', icon: UserRound },
 ];
 

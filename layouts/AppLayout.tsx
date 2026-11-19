@@ -30,7 +30,7 @@ export function AppLayout({ children }: { children: ReactNode }) {
       </D.Root>
       <div className="flex min-w-0 flex-1 flex-col">
         <Header onMenu={() => setDrawer(true)} />
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-8 md:py-8">
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-8 md:py-8 print:p-0">
           {children}
         </main>
       </div>

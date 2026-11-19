@@ -11,6 +11,7 @@ import { Button } from '../ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '../ui/dropdown-menu';
 import { Popover, PopoverContent, PopoverTrigger } from '../ui/popover';
 import { LanguageSwitch } from './LanguageSwitch';
+import { Avatar } from '../../screens/employees/Avatar';
 
 interface Notice {
   id: string;
@@ -117,17 +118,19 @@ export function Header({ onMenu }: { onMenu: () => void }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [theme, toggleTheme] = useTheme();
-  const { pathname } = useLocation();
+  const { pathname, search } = useLocation();
   const pageKey = currentNavKey(pathname);
+  const navItem = NAV_ITEMS.find((i) => i.key === pageKey);
+  const subTab = navItem?.children?.find((c) => c.tab === (new URLSearchParams(search).get('tab') ?? ''))?.tab;
   const name = user?.employee ? fullName(user.employee) : user?.email;
   const initials = (user?.employee?.firstName ?? user?.email ?? '?').slice(0, 1).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-border bg-surface-card px-4 md:px-6">
+    <header className="sticky top-0 z-30 flex print:hidden h-16 items-center gap-2 border-b border-border bg-surface-card px-4 md:px-6">
       <Button variant="subtle" size="icon" className="md:hidden" aria-label={t('common.openMenu')} onClick={onMenu}>
         <Menu />
       </Button>
-      <p className="min-w-0 flex-1 truncate text-section-title">{pageKey ? t(`nav.${pageKey}`) : null}</p>
+      <p className="min-w-0 flex-1 truncate text-section-title">{subTab && navItem?.childrenNamed ? t(`${pageKey}.tabs.${subTab}`) : pageKey ? t(`nav.${pageKey}`) : null}{subTab && !navItem?.childrenNamed && <span className="text-ink-muted"> · {t(`${pageKey}.tabs.${subTab}`)}</span>}</p>
       <LanguageSwitch className="hidden sm:inline-flex" />
       <Button variant="subtle" size="icon" aria-label={theme === 'dark' ? t('common.lightMode') : t('common.darkMode')} onClick={toggleTheme}>
         {theme === 'dark' ? <Sun /> : <Moon />}
@@ -136,7 +139,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <button type="button" className="flex items-center gap-2 rounded-pill py-1 pl-1 pr-3 hover:bg-surface-sunken" aria-label={t('common.user')}>
-            <span className="grid size-8 place-items-center rounded-pill bg-accent-tint text-label font-semibold text-accent">{initials}</span>
+            {user?.employee ? <Avatar employee={user.employee} size="sm" /> : <span className="grid size-8 place-items-center rounded-pill bg-accent-tint text-label font-semibold text-accent">{initials}</span>}
             <span className="hidden max-w-[160px] truncate text-label sm:inline">{name}</span>
           </button>
         </DropdownMenuTrigger>

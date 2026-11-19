@@ -12,7 +12,7 @@ import { useAuth } from '../../auth/useAuth';
 export function PageHeader({ title, actions, subtitle, showTitle = false }: { title: string; actions?: ReactNode; subtitle?: ReactNode; showTitle?: boolean }) {
   if (!showTitle && !subtitle && !actions) return <h1 className="sr-only">{title}</h1>;
   return (
-    <div className={cn('flex flex-wrap justify-between gap-3', showTitle ? 'mb-6' : 'mb-3', showTitle || subtitle ? 'items-end' : 'items-center justify-end')}>
+    <div className={cn('flex flex-wrap justify-between gap-3 print:hidden', showTitle ? 'mb-6' : 'mb-3', showTitle || subtitle ? 'items-end' : 'items-center justify-end')}>
       <div className={cn(!showTitle && !subtitle && 'sr-only')}>
         <h1 className={showTitle ? 'text-page-title' : 'sr-only'}>{title}</h1>
         {subtitle && <p className="text-body-sm text-ink-muted">{subtitle}</p>}
