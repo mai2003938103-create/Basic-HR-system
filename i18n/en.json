@@ -82,7 +82,19 @@
   "unsavedDesc": "Changes you have not saved will be lost.",
   "discard": "Leave without saving",
   "unsavedChanges": "You have unsaved changes",
-  "noChanges": "No changes"
+  "noChanges": "No changes",
+  "datePlaceholder": "dd/mm/yyyy",
+  "openCalendar": "Open calendar",
+  "prevMonth": "Previous month",
+  "nextMonth": "Next month",
+  "prevYear": "Previous year",
+  "nextYear": "Next year",
+  "month": "Month",
+  "year": "Year",
+  "expand": "Show {{name}} pages",
+  "collapse": "Hide {{name}} pages",
+  "clearSearch": "Clear search",
+  "searchEmployee": "Search name or employee ID"
  },
  "nav": {
   "dashboard": "Dashboard",
@@ -195,7 +207,8 @@
    "too_big": "Value is too large",
    "invalid_string": "Invalid format",
    "invalid_enum_value": "Please choose an option",
-   "custom": "Invalid value"
+   "custom": "Invalid value",
+   "checkFields": "Please check: {{fields}}"
   },
   "department": {
    "invalidManager": "The manager must be an active employee",
@@ -711,6 +724,10 @@
   "amountsIn": "Amounts in {{symbol}}",
   "payslip": "Payslip",
   "print": "Print",
+  "saveExcel": "Save as Excel",
+  "employeeDetails": "Employee details",
+  "item": "Item",
+  "amount": "Amount",
   "bank": "Bank account",
   "workDays": "Working days",
   "overtime": "Overtime",
@@ -745,12 +762,15 @@
   "subtitleAll": "Whole company",
   "subtitleDept": "Your department",
   "tabs": {
-   "headcount": "Headcount",
-   "attendance": "Attendance",
-   "leave": "Leave",
-   "payroll": "Payroll"
+   "headcount": "Headcount report",
+   "attendance": "Attendance report",
+   "leave": "Leave report",
+   "payroll": "Payroll report"
   },
   "exportCsv": "Export CSV",
+  "exportExcel": "Export to Excel",
+  "excelTitle": "{{name}}",
+  "exportedAt": "Exported {{date}}",
   "code": "Code",
   "name": "Name",
   "total": "Total",

@@ -82,7 +82,19 @@
   "unsavedDesc": "ການແກ້ໄຂທີ່ຍັງບໍ່ໄດ້ບັນທຶກຈະຫາຍໄປ.",
   "discard": "ອອກໂດຍບໍ່ບັນທຶກ",
   "unsavedChanges": "ມີການແກ້ໄຂທີ່ຍັງບໍ່ໄດ້ບັນທຶກ",
-  "noChanges": "ບໍ່ມີການແກ້ໄຂ"
+  "noChanges": "ບໍ່ມີການແກ້ໄຂ",
+  "datePlaceholder": "ວວ/ດດ/ປປປປ",
+  "openCalendar": "ເປີດປະຕິທິນ",
+  "prevMonth": "ເດືອນກ່ອນ",
+  "nextMonth": "ເດືອນຖັດໄປ",
+  "prevYear": "ປີກ່ອນ",
+  "nextYear": "ປີຖັດໄປ",
+  "month": "ເດືອນ",
+  "year": "ປີ",
+  "expand": "ເປີດລາຍການຍ່ອຍ {{name}}",
+  "collapse": "ປິດລາຍການຍ່ອຍ {{name}}",
+  "clearSearch": "ລ້າງຄຳຄົ້ນຫາ",
+  "searchEmployee": "ຄົ້ນຫາຊື່ ຫຼື ລະຫັດພະນັກງານ"
  },
  "nav": {
   "dashboard": "ໜ້າຫຼັກ",
@@ -195,7 +207,8 @@
    "too_big": "ຄ່າໃຫຍ່ເກີນໄປ",
    "invalid_string": "ຮູບແບບບໍ່ຖືກຕ້ອງ",
    "invalid_enum_value": "ກະລຸນາເລືອກຈາກລາຍການ",
-   "custom": "ຂໍ້ມູນບໍ່ຖືກຕ້ອງ"
+   "custom": "ຂໍ້ມູນບໍ່ຖືກຕ້ອງ",
+   "checkFields": "ກະລຸນາກວດ: {{fields}}"
   },
   "department": {
    "invalidManager": "ຫົວໜ້າພະແນກຕ້ອງເປັນພະນັກງານທີ່ເຮັດວຽກຢູ່",
@@ -711,6 +724,10 @@
   "amountsIn": "ຈຳນວນເງິນເປັນ {{symbol}}",
   "payslip": "ໃບແຈ້ງເງິນເດືອນ",
   "print": "ພິມ",
+  "saveExcel": "ບັນທຶກເປັນ Excel",
+  "employeeDetails": "ຂໍ້ມູນພະນັກງານ",
+  "item": "ລາຍການ",
+  "amount": "ຈຳນວນເງິນ",
   "bank": "ບັນຊີທະນາຄານ",
   "workDays": "ວັນເຮັດວຽກ",
   "overtime": "ໂອທີ",
@@ -745,12 +762,15 @@
   "subtitleAll": "ຂໍ້ມູນທັງບໍລິສັດ",
   "subtitleDept": "ຂໍ້ມູນພະແນກຂອງທ່ານ",
   "tabs": {
-   "headcount": "ພະນັກງານ",
-   "attendance": "ການເຂົ້າວຽກ",
-   "leave": "ການລາ",
-   "payroll": "ເງິນເດືອນ"
+   "headcount": "ລາຍງານພະນັກງານ",
+   "attendance": "ລາຍງານການເຂົ້າວຽກ",
+   "leave": "ລາຍງານການລາວຽກ",
+   "payroll": "ລາຍງານເງິນເດືອນ"
   },
   "exportCsv": "ສົ່ງອອກ CSV",
+  "exportExcel": "ສົ່ງອອກ Excel",
+  "excelTitle": "{{name}}",
+  "exportedAt": "ອອກເມື່ອ {{date}}",
   "code": "ລະຫັດ",
   "name": "ຊື່ ແລະ ນາມສະກຸນ",
   "total": "ລວມ",
