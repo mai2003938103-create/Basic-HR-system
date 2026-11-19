@@ -1,11 +1,11 @@
-import { CalendarClock, Clock, Download, Hourglass, Percent, UserCheck, Users, Wallet } from 'lucide-react';
+import { CalendarClock, Clock, FileSpreadsheet, Hourglass, Percent, UserCheck, Users, Wallet } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from '@/lib/router';
 import { cn } from '@/lib/utils';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { ErrorState } from '../../components/common/EmptyState';
-import { FilterDropdown, SelectInput } from '../../components/common/inputs';
+import { FilterDropdown, MonthPicker, SearchBar, SelectInput } from '../../components/common/inputs';
 import { DashboardCard, MoneyValue, PageHeader } from '../../components/common/layout-bits';
 import { LoadingState } from '../../components/common/LoadingState';
 import { Button } from '../../components/ui/button';
@@ -18,8 +18,8 @@ import { useQuery } from '../../hooks/useQuery';
 import { currencyOf, useSettings } from '../../hooks/useSettings';
 import { localName } from '../../i18n';
 import { api, apiError } from '../../lib/api';
-import { saveCsv } from '../../lib/download';
-import { formatMoney, fullName, todayLocal } from '../../lib/format';
+import { exportReport, type ReportSpec } from '../../lib/report-xlsx';
+import { formatDate, formatDateTime, formatMoney, fullName, todayLocal } from '../../lib/format';
 import { formatPeriod, type PayRunSummary } from '../../lib/payroll';
 import type { Named } from '../../lib/types';
 import { BarsChart, RankedBars } from '../dashboard/charts';
@@ -40,12 +40,34 @@ interface PayReport { year: number; byMonth: PayRunSummary[]; byDepartment: (Nam
 const monthShort = (m: string) => `${m.slice(5, 7)}/${m.slice(2, 4)}`;
 const stamp = () => todayLocal();
 
+/** Rows whose employee name or code contains the text (case-insensitive). */
+function useEmployeeSearch<T extends { employee: Brief }>(rows: T[]) {
+  const [search, setSearch] = useState('');
+  const filtered = useMemo(() => {
+    const s = search.trim().toLowerCase();
+    return s ? rows.filter((r) => `${r.employee.employeeCode} ${fullName(r.employee)}`.toLowerCase().includes(s)) : rows;
+  }, [rows, search]);
+  return { search, setSearch, filtered };
+}
+
+/** Company, title and export time shared by every report sheet. */
+function useReportExport(tab: string) {
+  const { t, i18n } = useTranslation();
+  const settings = useSettings();
+  return (filename: string, spec: Omit<ReportSpec, 'company' | 'title'>) => exportReport(filename, {
+    ...spec,
+    company: (i18n.language === 'lo' ? settings?.companyNameLo : settings?.companyNameEn) ?? '',
+    title: t('reports.excelTitle', { name: t(`reports.tabs.${tab}`) }),
+    notes: [...(spec.notes ?? []), t('reports.exportedAt', { date: formatDateTime(new Date()) })],
+  });
+}
+
 function Toolbar({ children, onExport }: { children?: React.ReactNode; onExport?: () => void }) {
   const { t } = useTranslation();
   return (
     <div className={cn('flex flex-wrap items-end justify-between gap-3', children ? 'mb-4' : 'mb-3')}>
       {children && <div className="flex flex-wrap items-end gap-3">{children}</div>}
-      {onExport && <Button variant="outline" size="sm" className="ml-auto" onClick={onExport}><Download />{t('reports.exportCsv')}</Button>}
+      {onExport && <Button variant="outline" size="sm" className="ml-auto" onClick={onExport}><FileSpreadsheet />{t('reports.exportExcel')}</Button>}
     </div>
   );
 }
@@ -53,15 +75,23 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 
 function HeadcountTab() {
   const { t } = useTranslation();
+  const save = useReportExport('headcount');
   const q = useQuery(() => api.get<{ data: Headcount }>('/reports/headcount').then((r) => r.data.data), []);
   if (q.error) return <ErrorState onRetry={q.reload} message={apiError(q.error).messageKey} />;
   const d = q.data;
   if (!d) return <LoadingState rows={4} />;
   const female = d.byGender.find((g) => g.gender === 'female')?.count ?? 0;
-  const exportIt = () => saveCsv(`headcount-${stamp()}.csv`, [
-    [t('employees.department'), t('status.employment.active'), t('status.employment.probation'), t('status.employment.inactive'), t('reports.male'), t('reports.female'), t('reports.total')],
-    ...d.byDepartment.map((x) => [localName(x), x.active, x.probation, x.inactive, x.male, x.female, x.total]),
-  ]);
+  const sum = (k: 'active' | 'probation' | 'inactive' | 'male' | 'female' | 'total') => d.byDepartment.reduce((s, x) => s + x[k], 0);
+  const exportIt = () => save(`headcount-${stamp()}.xlsx`, {
+    subtitle: formatDate(todayLocal()),
+    columns: [
+      { header: t('employees.department'), width: 30 },
+      ...[t('status.employment.active'), t('status.employment.probation'), t('status.employment.inactive'), t('reports.male'), t('reports.female'), t('reports.total')].map((header) => ({ header, width: 13, kind: 'int' as const })),
+    ],
+    rows: d.byDepartment.map((x) => [localName(x), x.active, x.probation, x.inactive, x.male, x.female, x.total]),
+    totals: [t('reports.total'), sum('active'), sum('probation'), sum('inactive'), sum('male'), sum('female'), sum('total')],
+    notes: [t('reports.excludesTerminated')],
+  });
   return (
     <>
       <Toolbar onExport={exportIt} />
@@ -84,11 +114,13 @@ function HeadcountTab() {
 
 function AttendanceTab({ scopeAll }: { scopeAll: boolean }) {
   const { t, i18n } = useTranslation();
+  const save = useReportExport('attendance');
   const [month, setMonth] = useState(todayLocal().slice(0, 7));
   const [dept, setDept] = useState<string>();
   const depts = useDepartments(scopeAll);
   const q = useQuery(() => api.get<{ data: { month: string; workDays: number; rows: AttRow[] } }>('/reports/attendance', { params: { month, departmentId: dept } }).then((r) => r.data.data), [month, dept]);
-  const rows = useMemo(() => q.data?.rows ?? [], [q.data]);
+  const all = useMemo(() => q.data?.rows ?? [], [q.data]);
+  const { search, setSearch, filtered: rows } = useEmployeeSearch(all);
   const table = useLocalTable(rows, 'rate:asc', { name: (r) => r.employee.firstName, rate: (r) => r.rate, late: (r) => r.late, absent: (r) => r.absent, lateMinutes: (r) => r.lateMinutes, overtimeHours: (r) => r.overtimeHours });
   const avg = rows.length ? Math.round((rows.reduce((s, r) => s + r.rate, 0) / rows.length) * 10) / 10 : 0;
   const num = (n: number) => n.toLocaleString(i18n.language === 'lo' ? 'lo-LA' : 'en-US', { maximumFractionDigits: 1 });
@@ -103,14 +135,26 @@ function AttendanceTab({ scopeAll }: { scopeAll: boolean }) {
     { key: 'overtimeHours', header: t('reports.otHours'), sortable: true, align: 'right', cell: (r) => num(r.overtimeHours) },
     { key: 'rate', header: t('reports.attendanceRate'), sortable: true, align: 'right', cell: (r) => <span className={r.rate < 90 ? 'font-semibold text-danger-text' : 'font-medium'}>{num(r.rate)}%</span> },
   ];
-  const exportIt = () => saveCsv(`attendance-${month}.csv`, [
-    [t('reports.code'), t('reports.name'), t('employees.department'), t('status.attendance.present'), t('status.attendance.late'), t('status.attendance.half_day'), t('status.attendance.absent'), t('status.attendance.leave'), t('reports.lateMinutes'), t('reports.otHours'), t('reports.attendanceRate')],
-    ...table.all.map((r) => [r.employee.employeeCode, fullName(r.employee), localName(r.department), r.present, r.late, r.halfDay, r.absent, r.leave, r.lateMinutes, r.overtimeHours, r.rate]),
-  ]);
+  const deptName = dept ? localName((depts.data ?? []).find((x) => x.id === dept) ?? { nameLo: '', nameEn: '' }) : t('employees.allDepartments');
+  const total = (k: 'present' | 'late' | 'halfDay' | 'absent' | 'leave' | 'lateMinutes' | 'overtimeHours') => rows.reduce((s, r) => s + r[k], 0);
+  const exportIt = () => save(`attendance-${month}.xlsx`, {
+    subtitle: `${formatPeriod(month)}  ·  ${deptName}  ·  ${t('reports.workDaysSoFar', { n: q.data?.workDays ?? 0 })}`,
+    columns: [
+      { header: t('reports.code'), width: 12 },
+      { header: t('reports.name'), width: 26 },
+      { header: t('employees.department'), width: 22 },
+      ...[t('status.attendance.present'), t('status.attendance.late'), t('status.attendance.half_day'), t('status.attendance.absent'), t('status.attendance.leave'), t('reports.lateMinutes')].map((header) => ({ header, width: 11, kind: 'int' as const })),
+      { header: t('reports.otHours'), width: 11, kind: 'decimal' },
+      { header: t('reports.attendanceRate'), width: 13, kind: 'percent' },
+    ],
+    rows: table.all.map((r) => [r.employee.employeeCode, fullName(r.employee), localName(r.department), r.present, r.late, r.halfDay, r.absent, r.leave, r.lateMinutes, r.overtimeHours, r.rate]),
+    totals: [t('reports.total'), null, null, total('present'), total('late'), total('halfDay'), total('absent'), total('leave'), total('lateMinutes'), total('overtimeHours'), avg],
+  });
   return (
     <>
       <Toolbar onExport={rows.length ? exportIt : undefined}>
-        <Field label={t('reports.month')}><Input type="month" className="w-48" value={month} max={todayLocal().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} /></Field>
+        <Field label={t('common.search')}><SearchBar value={search} onChange={setSearch} placeholder={t('common.searchEmployee')} className="sm:w-64" /></Field>
+        <Field label={t('reports.month')}><MonthPicker className="w-48" value={month} max={todayLocal().slice(0, 7)} onChange={(e) => e.target.value && setMonth(e.target.value)} /></Field>
         {scopeAll && <FilterDropdown label={t('employees.department')} value={dept} onChange={setDept} allLabel={t('employees.allDepartments')} options={(depts.data ?? []).map((d) => ({ value: d.id, label: localName(d) }))} />}
       </Toolbar>
       <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -129,12 +173,14 @@ function AttendanceTab({ scopeAll }: { scopeAll: boolean }) {
 const LEAVE_CODES = ['ANNUAL', 'SICK', 'PERSONAL', 'UNPAID'];
 function LeaveTab({ scopeAll }: { scopeAll: boolean }) {
   const { t } = useTranslation();
+  const save = useReportExport('leave');
   const thisYear = Number(todayLocal().slice(0, 4));
   const [year, setYear] = useState(String(thisYear));
   const [dept, setDept] = useState<string>();
   const depts = useDepartments(scopeAll);
   const q = useQuery(() => api.get<{ data: LeaveReport }>('/reports/leave', { params: { year, departmentId: dept } }).then((r) => r.data.data), [year, dept]);
-  const rows = useMemo(() => q.data?.rows ?? [], [q.data]);
+  const all = useMemo(() => q.data?.rows ?? [], [q.data]);
+  const { search, setSearch, filtered: rows } = useEmployeeSearch(all);
   const table = useLocalTable(rows, 'name:asc', { name: (r) => r.employee.firstName, ...Object.fromEntries(LEAVE_CODES.map((c) => [c, (r: LeaveReport['rows'][number]) => r.balances.find((b) => b.code === c)?.used ?? 0])) });
   const bal = (r: LeaveReport['rows'][number], code: string) => r.balances.find((b) => b.code === code);
   const typeName = (code: string) => localName(q.data?.byType.find((x) => x.code === code) ?? { nameLo: code, nameEn: code });
@@ -142,13 +188,22 @@ function LeaveTab({ scopeAll }: { scopeAll: boolean }) {
     { key: 'name', header: t('payroll.employee'), sortable: true, cell: (r) => <span><span className="block font-medium">{fullName(r.employee)}</span><span className="block text-body-sm text-ink-muted">{r.employee.employeeCode} · {localName(r.department)}</span></span> },
     ...LEAVE_CODES.map((c) => ({ key: c, header: typeName(c), sortable: true, align: 'right' as const, cell: (r: LeaveReport['rows'][number]) => { const b = bal(r, c); return b ? <span>{b.used}<span className="text-ink-muted"> / {b.entitled}</span></span> : '—'; } })),
   ];
-  const exportIt = () => saveCsv(`leave-${year}.csv`, [
-    [t('reports.code'), t('reports.name'), t('employees.department'), ...LEAVE_CODES.flatMap((c) => [`${typeName(c)} (${t('leave.used')})`, `${typeName(c)} (${t('leave.entitled')})`])],
-    ...table.all.map((r) => [r.employee.employeeCode, fullName(r.employee), localName(r.department), ...LEAVE_CODES.flatMap((c) => [bal(r, c)?.used ?? '', bal(r, c)?.entitled ?? ''])]),
-  ]);
+  const deptName = dept ? localName((depts.data ?? []).find((x) => x.id === dept) ?? { nameLo: '', nameEn: '' }) : t('employees.allDepartments');
+  const exportIt = () => save(`leave-${year}.xlsx`, {
+    subtitle: `${t('leave.year')} ${year}  ·  ${deptName}`,
+    columns: [
+      { header: t('reports.code'), width: 12 },
+      { header: t('reports.name'), width: 26 },
+      { header: t('employees.department'), width: 22 },
+      ...LEAVE_CODES.flatMap((c) => [{ header: `${typeName(c)} (${t('leave.used')})`, width: 13, kind: 'decimal' as const }, { header: `${typeName(c)} (${t('leave.entitled')})`, width: 13, kind: 'decimal' as const }]),
+    ],
+    rows: table.all.map((r) => [r.employee.employeeCode, fullName(r.employee), localName(r.department), ...LEAVE_CODES.flatMap((c) => [bal(r, c)?.used ?? null, bal(r, c)?.entitled ?? null])]),
+    totals: [t('reports.total'), null, null, ...LEAVE_CODES.flatMap((c) => [rows.reduce((s, r) => s + (bal(r, c)?.used ?? 0), 0), null])],
+  });
   return (
     <>
       <Toolbar onExport={rows.length ? exportIt : undefined}>
+        <Field label={t('common.search')}><SearchBar value={search} onChange={setSearch} placeholder={t('common.searchEmployee')} className="sm:w-64" /></Field>
         <Field label={t('leave.year')}><div className="w-32"><SelectInput value={year} onChange={setYear} options={[thisYear, thisYear - 1].map((y) => ({ value: String(y), label: String(y) }))} /></div></Field>
         {scopeAll && <FilterDropdown label={t('employees.department')} value={dept} onChange={setDept} allLabel={t('employees.allDepartments')} options={(depts.data ?? []).map((d) => ({ value: d.id, label: localName(d) }))} />}
       </Toolbar>
@@ -170,6 +225,7 @@ function LeaveTab({ scopeAll }: { scopeAll: boolean }) {
 
 function PayrollTab() {
   const { t } = useTranslation();
+  const save = useReportExport('payroll');
   const cur = currencyOf(useSettings());
   const thisYear = Number(todayLocal().slice(0, 4));
   const [year, setYear] = useState(String(thisYear));
@@ -190,10 +246,16 @@ function PayrollTab() {
     { key: 'totalNet', header: t('payroll.net'), align: 'right', cell: (r) => <span className="font-medium">{m(r.totalNet)}</span> },
     { key: 'totalEmployerCost', header: t('payroll.employerCost'), align: 'right', cell: (r) => m(r.totalEmployerCost) },
   ];
-  const exportIt = () => saveCsv(`payroll-${year}.csv`, [
-    [t('payroll.period'), t('payroll.employees'), t('payroll.gross'), t('reports.ssEmployee'), t('reports.ssEmployer'), t('payroll.taxShort'), t('payroll.net'), t('payroll.employerCost')],
-    ...rows.map((r) => [r.period, r.employeeCount, r.totalGross, r.totalSsEmployee, r.totalSsEmployer, r.totalTax, r.totalNet, r.totalEmployerCost]),
-  ]);
+  const exportIt = () => save(`payroll-${year}.xlsx`, {
+    subtitle: `${t('leave.year')} ${year}  ·  ${t('payroll.amountsIn', { symbol: cur.code })}`,
+    columns: [
+      { header: t('payroll.period'), width: 18 },
+      { header: t('payroll.employees'), width: 12, kind: 'int' },
+      ...[t('payroll.gross'), t('reports.ssEmployee'), t('reports.ssEmployer'), t('payroll.taxShort'), t('payroll.net'), t('payroll.employerCost')].map((header) => ({ header, width: 17, kind: 'money' as const })),
+    ],
+    rows: rows.map((r) => [formatPeriod(r.period), r.employeeCount, r.totalGross, r.totalSsEmployee, r.totalSsEmployer, r.totalTax, r.totalNet, r.totalEmployerCost]),
+    totals: [t('reports.total'), null, total('totalGross'), total('totalSsEmployee'), total('totalSsEmployer'), total('totalTax'), total('totalNet'), total('totalEmployerCost')],
+  });
   return (
     <>
       <Toolbar onExport={rows.length ? exportIt : undefined}>
@@ -233,11 +295,11 @@ export function ReportsPage() {
     <>
       <PageHeader title={t('reports.title')} subtitle={scopeAll ? t('reports.subtitleAll') : t('reports.subtitleDept')} />
       <Tabs value={tab} onValueChange={(v) => setSp(() => new URLSearchParams({ tab: v }), { replace: true })}>
-        <TabsList>{tabs.map((k) => <TabsTrigger key={k} value={k}>{t(`reports.tabs.${k}`)}</TabsTrigger>)}</TabsList>
-        <TabsContent className="pt-4" value="headcount"><HeadcountTab /></TabsContent>
-        <TabsContent className="pt-4" value="attendance"><AttendanceTab scopeAll={scopeAll} /></TabsContent>
-        <TabsContent className="pt-4" value="leave"><LeaveTab scopeAll={scopeAll} /></TabsContent>
-        {tabs.includes('payroll') && <TabsContent className="pt-4" value="payroll"><PayrollTab /></TabsContent>}
+        <TabsList className="hidden md:flex lg:hidden">{tabs.map((k) => <TabsTrigger key={k} value={k}>{t(`reports.tabs.${k}`)}</TabsTrigger>)}</TabsList>
+        <TabsContent className="pt-4 lg:pt-0" value="headcount"><HeadcountTab /></TabsContent>
+        <TabsContent className="pt-4 lg:pt-0" value="attendance"><AttendanceTab scopeAll={scopeAll} /></TabsContent>
+        <TabsContent className="pt-4 lg:pt-0" value="leave"><LeaveTab scopeAll={scopeAll} /></TabsContent>
+        {tabs.includes('payroll') && <TabsContent className="pt-4 lg:pt-0" value="payroll"><PayrollTab /></TabsContent>}
       </Tabs>
     </>
   );

@@ -1,4 +1,4 @@
-import { Printer } from 'lucide-react';
+import { FileSpreadsheet, Printer } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { EmptyState, ErrorState } from '../../components/common/EmptyState';
@@ -15,11 +15,12 @@ import { api, apiError } from '../../lib/api';
 import { formatDate, formatMoney } from '../../lib/format';
 import { formatPeriod, type Payslip, type PayslipRow } from '../../lib/payroll';
 import { cn } from '@/lib/utils';
-import { PayslipView } from './PayslipView';
+import { downloadXlsx, loadImage } from '../../lib/xlsx';
+import { PayslipView, payslipSheet } from './PayslipView';
 
 
 export function PayslipsPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const cur = currencyOf(useSettings());
   const list = useQuery(() => api.get<{ data: PayslipRow[] }>('/payslips').then((r) => r.data.data), [user?.id], !!user?.employee);
@@ -31,11 +32,14 @@ export function PayslipsPage() {
 
   return (
     <>
-      <PageHeader title={t('nav.payslips')} subtitle={t('payroll.payslipsSubtitle')} actions={slip.data && <Button variant="outline" className="hidden sm:inline-flex" onClick={() => window.print()}><Printer />{t('payroll.print')}</Button>} />
+      <PageHeader title={t('nav.payslips')} subtitle={t('payroll.payslipsSubtitle')} actions={slip.data && <>
+        <Button variant="outline" onClick={async () => { const d = slip.data!; downloadXlsx(`payslip-${d.period}-${d.employee.employeeCode}.xlsx`, payslipSheet(d, t, i18n.language === 'lo', cur.code, await loadImage('/systory-logo.jpg'))); }}><FileSpreadsheet />{t('payroll.saveExcel')}</Button>
+        <Button variant="outline" className="hidden sm:inline-flex" onClick={() => window.print()}><Printer />{t('payroll.print')}</Button>
+      </>} />
       {list.error ? <ErrorState onRetry={list.reload} message={apiError(list.error).messageKey} /> : !list.data ? <LoadingState rows={4} /> : list.data.length === 0 ? (
         <Card><EmptyState title={t('payroll.noPayslips')} text={t('payroll.noPayslipsHint')} /></Card>
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[18rem_1fr]">
+        <div className="grid items-start gap-6 lg:grid-cols-[18rem_1fr] print:block">
           <div className="lg:hidden print:hidden">
             <FormField label={t('payroll.period')}>
               <SelectInput
