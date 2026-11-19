@@ -170,7 +170,7 @@ export function ProfilePage() {
               </TabsList>
               <TabsContent value="info">
                 {e ? (
-                  <PersonalForm key={version} employee={e} onSaved={(next) => { q.setData(next); setVersion((n) => n + 1); void reload(); }} />
+                  <PersonalForm key={version} employee={e} onSaved={(next) => { q.setData(next); setVersion((n) => n + 1); reload().catch(() => {}); }} />
                 ) : (
                   <>
                     <Details title={t('profile.account')} rows={[[t('employees.email'), user.email]]} />
