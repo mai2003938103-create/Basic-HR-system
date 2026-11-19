@@ -116,7 +116,7 @@ export function EmployeeFormPage() {
         </FormField>
         <FormField label={t('employees.firstName')} required error={err('firstName')}><Input {...register('firstName')} /></FormField>
         <FormField label={t('employees.lastName')} required error={err('lastName')}><Input {...register('lastName')} /></FormField>
-        <FormField label={t('employees.dob')} required error={err('dateOfBirth')}><DatePicker {...register('dateOfBirth')} /></FormField>
+        <FormField label={t('employees.dob')} required error={err('dateOfBirth')}><Controller control={control} name="dateOfBirth" render={({ field }) => <DatePicker name={field.name} value={field.value} onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur} autoComplete="bday" />} /></FormField>
         <FormField label={t('employees.phone')} required error={err('phone')}><Input type="tel" {...register('phone')} /></FormField>
         <FormField label={t('employees.email')} required error={err('email')}><Input type="email" {...register('email')} /></FormField>
         <FormField label={t('employees.address')} className="sm:col-span-2"><Textarea {...register('address')} /></FormField>
@@ -134,7 +134,7 @@ export function EmployeeFormPage() {
             )}
           />
         </FormField>
-        <FormField label={t('employees.hireDate')} required error={err('hireDate')}><DatePicker {...register('hireDate')} /></FormField>
+        <FormField label={t('employees.hireDate')} required error={err('hireDate')}><Controller control={control} name="hireDate" render={({ field }) => <DatePicker name={field.name} value={field.value} onChange={(e) => field.onChange(e.target.value)} onBlur={field.onBlur} />} /></FormField>
         <FormField label={t('employees.status')} error={err('employmentStatus')}>
           <Controller control={control} name="employmentStatus" render={({ field }) => <SelectInput value={field.value} onChange={field.onChange} options={['active', 'probation'].map((s) => ({ value: s, label: t(`status.employment.${s}`) }))} />} />
         </FormField>

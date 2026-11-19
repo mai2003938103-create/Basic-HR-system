@@ -1,5 +1,5 @@
 import { Search, X } from 'lucide-react';
-import { forwardRef, useContext, useRef, type InputHTMLAttributes } from 'react';
+import { forwardRef, useContext, useRef } from 'react';
 import { FieldContext } from './FormField';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
@@ -63,9 +63,8 @@ export const SelectInput = forwardRef<HTMLButtonElement, { value?: string; onCha
 );
 SelectInput.displayName = 'SelectInput';
 
-/** Native date input (keyboard and mobile friendly); value is YYYY-MM-DD. */
-export const DatePicker = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>((props, ref) => <Input ref={ref} type="date" {...props} />);
-DatePicker.displayName = 'DatePicker';
+/** Date, month and time fields in the system format (dd/mm/yyyy, Lao month names, 24-hour). */
+export { DatePicker, MonthPicker, TimeInput } from './date-inputs';
 
 export function FileInput({ accept, file, onChange, label, id, ...aria }: { accept: string; file: File | null; onChange: (f: File | null) => void; label?: string; id?: string; 'aria-invalid'?: boolean; 'aria-describedby'?: string }) {
   const { t } = useTranslation();

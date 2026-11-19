@@ -4,7 +4,8 @@ import { toast } from 'sonner';
 import { fromZonedTime, formatInTimeZone } from 'date-fns-tz';
 import { Button } from '../../components/ui/button';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../components/ui/dialog';
-import { Input, Textarea } from '../../components/ui/input';
+import { Textarea } from '../../components/ui/input';
+import { TimeInput } from '../../components/common/inputs';
 import { FormField } from '../../components/common/FormField';
 import { api, apiError } from '../../lib/api';
 import { TZ, formatDate, fullName } from '../../lib/format';
@@ -56,8 +57,8 @@ export function AttendanceEditDialog({ record, onOpenChange, onSaved }: { record
           <DialogDescription>{record && `${fullName(record.employee)} · ${formatDate(record.workDate)}`}</DialogDescription>
         </DialogHeader>
         <DialogBody className="grid gap-4 sm:grid-cols-2">
-          <FormField label={t('attendance.checkInCol')} error={errors.checkInAt}><Input type="time" value={checkIn} onChange={(e) => setCheckIn(e.target.value)} /></FormField>
-          <FormField label={t('attendance.checkOutCol')} error={errors.checkOutAt}><Input type="time" value={checkOut} onChange={(e) => setCheckOut(e.target.value)} /></FormField>
+          <FormField label={t('attendance.checkInCol')} error={errors.checkInAt}><TimeInput value={checkIn} onChange={(e) => setCheckIn(e.target.value)} /></FormField>
+          <FormField label={t('attendance.checkOutCol')} error={errors.checkOutAt}><TimeInput value={checkOut} onChange={(e) => setCheckOut(e.target.value)} /></FormField>
           <FormField label={t('common.reason')} required error={errors.note} className="sm:col-span-2"><Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} /></FormField>
         </DialogBody>
         <DialogFooter>

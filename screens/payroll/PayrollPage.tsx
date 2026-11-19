@@ -10,7 +10,7 @@ import { StatusBadge } from '../../components/common/StatusBadge';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '../../components/ui/dialog';
-import { Input } from '../../components/ui/input';
+import { MonthPicker } from '../../components/common/inputs';
 import { useQuery } from '../../hooks/useQuery';
 import { currencyOf, useSettings } from '../../hooks/useSettings';
 import { api, apiError } from '../../lib/api';
@@ -46,7 +46,7 @@ function CreateRunDialog({ open, onOpenChange, existing }: { open: boolean; onOp
         </DialogHeader>
         <DialogBody>
           <FormField label={t('payroll.period')} error={error} required>
-            <Input type="month" value={period} onChange={(e) => { setPeriod(e.target.value); setError(undefined); }} />
+            <MonthPicker value={period} onChange={(e) => { setPeriod(e.target.value); setError(undefined); }} />
           </FormField>
         </DialogBody>
         <DialogFooter>

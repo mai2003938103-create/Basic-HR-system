@@ -42,6 +42,29 @@ describe('EmployeeFormPage', () => {
     await waitFor(() => expect(screen.getByRole('combobox', { name: /ຕຳແໜ່ງ/ })).not.toHaveTextContent('ບັນຊີ'));
   });
 
+  it('links the date of birth and hire date labels to their inputs and marks them invalid', async () => {
+    server.use(...sessionHandlers(), ...lookups());
+    renderApp(<EmployeeFormPage />, { route: '/employees/new', path: '/employees/new' });
+    const dob = await screen.findByLabelText(/ວັນເດືອນປີເກີດ/);
+    const hire = screen.getByLabelText(/ວັນເລີ່ມວຽກ/);
+    for (const input of [dob, hire]) {
+      expect(input.tagName).toBe('INPUT');
+      expect(input).not.toHaveAttribute('aria-invalid');
+    }
+    await userEvent.click(screen.getByRole('button', { name: 'ບັນທຶກ' }));
+    await waitFor(() => expect(dob).toHaveAttribute('aria-invalid', 'true'));
+    expect(hire).toHaveAttribute('aria-invalid', 'true');
+    // The error message under each field is announced with its input.
+    for (const input of [dob, hire]) expect(document.getElementById(input.getAttribute('aria-describedby')!)).toHaveClass('text-danger-text');
+  });
+
+  it('shows saved dates as dd/mm/yyyy in the labelled inputs', async () => {
+    server.use(...sessionHandlers(), ...lookups(), http.get(`/api/employees/${employee.id}`, () => HttpResponse.json({ data: employee })));
+    renderApp(<EmployeeFormPage />, { route: `/employees/${employee.id}/edit`, path: '/employees/:id/edit' });
+    await waitFor(() => expect(screen.getByLabelText(/ວັນເດືອນປີເກີດ/)).toHaveValue('10/05/1990'));
+    expect(screen.getByLabelText(/ວັນເລີ່ມວຽກ/)).toHaveValue('01/03/2024');
+  });
+
   it('shows a duplicate employee ID from the server on the field', async () => {
     server.use(
       ...sessionHandlers(),
