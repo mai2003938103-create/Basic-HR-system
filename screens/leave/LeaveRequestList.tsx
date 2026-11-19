@@ -8,7 +8,7 @@ import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { cn } from '@/lib/utils';
 import { FilterBar } from '../../components/common/FilterBar';
-import { FilterDropdown } from '../../components/common/inputs';
+import { FilterDropdown, SearchBar } from '../../components/common/inputs';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { cleanParams, useListQuery } from '../../hooks/useListQuery';
 import { useQuery } from '../../hooks/useQuery';
@@ -71,7 +71,12 @@ export function LeaveRequestList({ mode, refreshKey, onChanged }: { mode: Mode; 
 
   return (
     <Card>
-      {mode !== 'approvals' && (
+      {mode !== 'mine' ? (
+        <FilterBar activeCount={['search', 'status'].filter((k) => lq.params[k]).length}>
+          <SearchBar value={lq.searchInput} onChange={lq.setSearch} placeholder={t('common.searchEmployee')} className="md:w-64" />
+          {mode === 'all' && <FilterDropdown label={t('common.status')} value={lq.params.status as string | undefined} onChange={(v) => lq.setFilter('status', v)} allLabel={t('employees.allStatuses')} options={['pending', 'approved', 'rejected', 'cancelled'].map((s) => ({ value: s, label: t(`status.leave.${s}`) }))} />}
+        </FilterBar>
+      ) : (
         <FilterBar activeCount={lq.params.status ? 1 : 0}>
           <FilterDropdown label={t('common.status')} value={lq.params.status as string | undefined} onChange={(v) => lq.setFilter('status', v)} allLabel={t('employees.allStatuses')} options={['pending', 'approved', 'rejected', 'cancelled'].map((s) => ({ value: s, label: t(`status.leave.${s}`) }))} />
         </FilterBar>

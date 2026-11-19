@@ -7,12 +7,29 @@ import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { Button } from '../ui/button';
 
+/** The one search field for lists. Escape or the ✕ button clears it and keeps focus in the field. */
 export function SearchBar({ value, onChange, placeholder, className }: { value: string; onChange: (v: string) => void; placeholder?: string; className?: string }) {
   const { t } = useTranslation();
+  const ref = useRef<HTMLInputElement>(null);
+  const clear = () => { onChange(''); ref.current?.focus(); };
   return (
     <div className={cn('relative w-full sm:w-72', className)}>
       <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-muted" aria-hidden />
-      <Input type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder ?? t('common.search')} aria-label={placeholder ?? t('common.search')} className="pl-9" />
+      <Input
+        ref={ref}
+        type="search"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => { if (e.key === 'Escape' && value) { e.preventDefault(); clear(); } }}
+        placeholder={placeholder ?? t('common.search')}
+        aria-label={placeholder ?? t('common.search')}
+        className="pl-9 pr-10 [&::-webkit-search-cancel-button]:appearance-none"
+      />
+      {value && (
+        <button type="button" onClick={clear} aria-label={t('common.clearSearch')} className="absolute right-1 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-pill text-ink-muted hover:bg-surface-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-focus-ring">
+          <X className="size-4" aria-hidden />
+        </button>
+      )}
     </div>
   );
 }

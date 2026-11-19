@@ -5,7 +5,7 @@ import { Button } from '../../components/ui/button';
 import { Card, CardHeader, CardTitle } from '../../components/ui/card';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { FilterBar } from '../../components/common/FilterBar';
-import { DatePicker, FilterDropdown } from '../../components/common/inputs';
+import { DatePicker, FilterDropdown, SearchBar } from '../../components/common/inputs';
 import { PageHeader, PermissionGate } from '../../components/common/layout-bits';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../auth/useAuth';
@@ -70,7 +70,8 @@ export function AttendancePage() {
             </PermissionGate>
           )}
         </CardHeader>
-        <FilterBar activeCount={['from', 'to', 'status', 'departmentId'].filter((k) => lq.params[k]).length}>
+        <FilterBar activeCount={['search', 'from', 'to', 'status', 'departmentId'].filter((k) => lq.params[k]).length}>
+          {team && <SearchBar value={lq.searchInput} onChange={lq.setSearch} placeholder={t('common.searchEmployee')} className="md:w-64" />}
           <label className="flex flex-col gap-1 text-body-sm text-ink-muted">{t('common.from')}<DatePicker className="w-full md:w-44" value={(lq.params.from as string) ?? ''} onChange={(e) => lq.setFilter('from', e.target.value || undefined)} /></label>
           <label className="flex flex-col gap-1 text-body-sm text-ink-muted">{t('common.to')}<DatePicker className="w-full md:w-44" value={(lq.params.to as string) ?? ''} onChange={(e) => lq.setFilter('to', e.target.value || undefined)} /></label>
           <FilterDropdown label={t('common.status')} value={lq.params.status as string | undefined} onChange={(v) => lq.setFilter('status', v)} allLabel={t('employees.allStatuses')} options={STATUSES.map((s) => ({ value: s, label: t(`status.attendance.${s}`) }))} />
