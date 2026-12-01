@@ -21,14 +21,14 @@ import { useQuery } from '../../hooks/useQuery';
 import { localName } from '../../i18n';
 import { api, type Page } from '../../lib/api';
 import { applyServerErrors } from '../../lib/form-errors';
-import { employeeFormSchema, type EmployeeForm } from '../../lib/schemas/employee';
+import { employeeFormSchema, type EmployeeForm, type EmployeeFormInput } from '../../lib/schemas/employee';
 import type { Employee, Position } from '../../lib/types';
 
-const EMPTY: EmployeeForm = {
+const EMPTY: EmployeeFormInput = {
   employeeCode: '', firstName: '', lastName: '', gender: 'male', dateOfBirth: '', phone: '', email: '', address: '', departmentId: '', positionId: '',
   hireDate: '', employmentStatus: 'active',
   // Blank, not 0, so a new employee cannot be saved with a salary nobody typed.
-  basicSalary: '' as unknown as number, emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '',
+  basicSalary: '', emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '',
   createAccount: false, accountPassword: '', accountRole: 'employee',
 };
 
@@ -49,7 +49,7 @@ export function EmployeeFormPage() {
   const navigate = useNavigate();
   const depts = useDepartments();
   const existing = useQuery(() => api.get<{ data: Employee }>(`/employees/${id}`).then((r) => r.data.data), [id], editing);
-  const form = useForm<EmployeeForm>({ resolver: zodResolver(employeeFormSchema), defaultValues: EMPTY });
+  const form = useForm<EmployeeFormInput, unknown, EmployeeForm>({ resolver: zodResolver(employeeFormSchema), defaultValues: EMPTY });
   const { register, handleSubmit, formState, control, watch, setValue, reset, setError } = form;
   const departmentId = watch('departmentId');
   const createAccount = watch('createAccount');
@@ -102,7 +102,7 @@ export function EmployeeFormPage() {
   });
 
   if (editing && existing.loading) return <LoadingState />;
-  const err = (k: keyof EmployeeForm) => formState.errors[k]?.message as string | undefined;
+  const err = (k: keyof EmployeeFormInput) => formState.errors[k]?.message as string | undefined;
   const roleOptions = ['employee', 'manager', 'hr_admin'].map((r) => ({ value: r, label: t(`roles.names.${r}`) }));
 
   return (

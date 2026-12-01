@@ -10,7 +10,7 @@ export const employeeFormSchema = z
     employeeCode: req(30).regex(/^[A-Za-z0-9_-]+$/, 'errors.validation.code'),
     firstName: req(),
     lastName: req(),
-    gender: z.enum(['male', 'female', 'other'], { errorMap: () => ({ message: 'errors.validation.required' }) }),
+    gender: z.enum(['male', 'female', 'other'], { error: 'errors.validation.required' }),
     dateOfBirth: date,
     phone,
     email: z.string().trim().min(1, 'errors.validation.required').email('errors.validation.email'),
@@ -20,7 +20,7 @@ export const employeeFormSchema = z
     hireDate: date,
     employmentStatus: z.enum(['active', 'probation']),
     // 0 is almost always a salary nobody entered, and payroll would pay that person nothing.
-    basicSalary: z.coerce.number({ invalid_type_error: 'errors.validation.money' }).min(1, 'errors.employee.salaryRequired'),
+    basicSalary: z.coerce.number({ error: 'errors.validation.money' }).min(1, 'errors.employee.salaryRequired'),
     emergencyContactName: z.string().max(200).optional(),
     emergencyContactPhone: z.union([z.literal(''), phone]).optional(),
     emergencyContactRelation: z.string().max(100).optional(),
@@ -36,4 +36,6 @@ export const employeeFormSchema = z
     }
   });
 
-export type EmployeeForm = z.infer<typeof employeeFormSchema>;
+export type EmployeeForm = z.output<typeof employeeFormSchema>;
+/** What the inputs hold before validation (a coerced number is still text then). */
+export type EmployeeFormInput = z.input<typeof employeeFormSchema>;

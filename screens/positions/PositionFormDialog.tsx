@@ -20,7 +20,7 @@ const schema = z.object({
   code: req.max(30).regex(/^[A-Za-z0-9_-]+$/, 'errors.validation.code'),
   nameLo: req.max(200),
   nameEn: req.max(200),
-  departmentId: z.string({ required_error: 'errors.position.invalidDepartment' }).min(1, 'errors.position.invalidDepartment'),
+  departmentId: z.string({ error: 'errors.position.invalidDepartment' }).min(1, 'errors.position.invalidDepartment'),
   description: z.string().max(1000).optional(),
   isActive: z.boolean(),
 });
