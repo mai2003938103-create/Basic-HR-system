@@ -222,7 +222,8 @@
   "employee": {
    "positionMismatch": "This position does not belong to the chosen department",
    "hireDateTooFar": "Hire date is more than 90 days ahead",
-   "tooYoung": "Must be at least 15 years old at hire date"
+   "tooYoung": "Must be at least 15 years old at hire date",
+   "salaryRequired": "Enter the basic salary (more than 0)"
   },
   "user": {
    "invalidRole": "Invalid role",

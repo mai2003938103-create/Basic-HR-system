@@ -19,7 +19,8 @@ export const employeeFormSchema = z
     positionId: z.string().min(1, 'errors.validation.required'),
     hireDate: date,
     employmentStatus: z.enum(['active', 'probation']),
-    basicSalary: z.coerce.number({ invalid_type_error: 'errors.validation.money' }).min(0, 'errors.validation.money'),
+    // 0 is almost always a salary nobody entered, and payroll would pay that person nothing.
+    basicSalary: z.coerce.number({ invalid_type_error: 'errors.validation.money' }).min(1, 'errors.employee.salaryRequired'),
     emergencyContactName: z.string().max(200).optional(),
     emergencyContactPhone: z.union([z.literal(''), phone]).optional(),
     emergencyContactRelation: z.string().max(100).optional(),

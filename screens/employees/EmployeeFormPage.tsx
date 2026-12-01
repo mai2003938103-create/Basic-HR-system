@@ -26,7 +26,9 @@ import type { Employee, Position } from '../../lib/types';
 
 const EMPTY: EmployeeForm = {
   employeeCode: '', firstName: '', lastName: '', gender: 'male', dateOfBirth: '', phone: '', email: '', address: '', departmentId: '', positionId: '',
-  hireDate: '', employmentStatus: 'active', basicSalary: 0, emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '',
+  hireDate: '', employmentStatus: 'active',
+  // Blank, not 0, so a new employee cannot be saved with a salary nobody typed.
+  basicSalary: '' as unknown as number, emergencyContactName: '', emergencyContactPhone: '', emergencyContactRelation: '',
   createAccount: false, accountPassword: '', accountRole: 'employee',
 };
 
@@ -139,7 +141,7 @@ export function EmployeeFormPage() {
           <Controller control={control} name="employmentStatus" render={({ field }) => <SelectInput value={field.value} onChange={field.onChange} options={['active', 'probation'].map((s) => ({ value: s, label: t(`status.employment.${s}`) }))} />} />
         </FormField>
         {(can('employee.update') || !editing) && (
-          <FormField label={t('employees.salary')} error={err('basicSalary')}><Input type="number" min={0} step={1000} inputMode="numeric" {...register('basicSalary')} /></FormField>
+          <FormField label={t('employees.salary')} required error={err('basicSalary')}><Input type="number" min={1} step={1000} inputMode="numeric" {...register('basicSalary')} /></FormField>
         )}
       </Section>
       <Section title={t('employees.sectionEmergency')}>

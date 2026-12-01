@@ -58,6 +58,16 @@ describe('EmployeeFormPage', () => {
     for (const input of [dob, hire]) expect(document.getElementById(input.getAttribute('aria-describedby')!)).toHaveClass('text-danger-text');
   });
 
+  it('starts the salary blank and will not save a new employee without one', async () => {
+    server.use(...sessionHandlers(), ...lookups());
+    renderApp(<EmployeeFormPage />, { route: '/employees/new', path: '/employees/new' });
+    const salary = await screen.findByLabelText(/ເງິນເດືອນພື້ນຖານ/);
+    expect(salary).toHaveValue(null);
+    await userEvent.click(screen.getByRole('button', { name: 'ບັນທຶກ' }));
+    await waitFor(() => expect(salary).toHaveAttribute('aria-invalid', 'true'));
+    expect(document.getElementById(salary.getAttribute('aria-describedby')!)).toHaveTextContent('ເງິນເດືອນພື້ນຖານ');
+  });
+
   it('shows saved dates as dd/mm/yyyy in the labelled inputs', async () => {
     server.use(...sessionHandlers(), ...lookups(), http.get(`/api/employees/${employee.id}`, () => HttpResponse.json({ data: employee })));
     renderApp(<EmployeeFormPage />, { route: `/employees/${employee.id}/edit`, path: '/employees/:id/edit' });
