@@ -208,7 +208,8 @@
    "invalid_string": "Invalid format",
    "invalid_enum_value": "Please choose an option",
    "custom": "Invalid value",
-   "checkFields": "Please check: {{fields}}"
+   "checkFields": "Please check: {{fields}}",
+   "period": "Choose a month"
   },
   "department": {
    "invalidManager": "The manager must be an active employee",
@@ -265,7 +266,12 @@
    "periodExists": "A payroll for this month already exists",
    "notDraft": "Only drafts can be changed",
    "notPending": "This payroll is not waiting for approval",
-   "notApproved": "Approve the payroll before paying it"
+   "notApproved": "Approve the payroll before paying it",
+   "missingSalary": "Someone in this payroll has no basic salary. Enter it first",
+   "negativeNet": "Deductions are larger than earnings; net pay would be negative",
+   "futurePeriod": "You can create a payroll up to next month only",
+   "noEmployees": "No employees to pay in this period",
+   "selfApprove": "You cannot approve a payroll you submitted"
   },
   "settings": {
    "endBeforeStart": "End time must be after start time",
@@ -759,7 +765,14 @@
   "noPayslipsHint": "Payslips appear here after payroll is paid.",
   "paidOn": "Paid {{date}}",
   "exportAfterApproval": "The bank file can be exported once approved",
-  "slipRatesUnconfirmed": "The tax and social security rates on this payslip are awaiting company confirmation. Ask HR if you have questions."
+  "slipRatesUnconfirmed": "The tax and social security rates on this payslip are awaiting company confirmation. Ask HR if you have questions.",
+  "missingSalary": {
+   "title": "{{n}} people have no basic salary",
+   "draft": "Enter their salary on the employee record, then press Recalculate. The payroll cannot be submitted until then.",
+   "approver": "This payroll cannot be approved. Return it so HR can enter the salary.",
+   "waiting": "This payroll cannot be approved until it is returned and the salary is entered.",
+   "edit": "Edit"
+  }
  },
  "reports": {
   "title": "Reports",

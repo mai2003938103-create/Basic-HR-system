@@ -1,7 +1,7 @@
-import { Banknote, Building2, Check, Download, FileText, Landmark, Minus, Pencil, Printer, RefreshCw, Send, Trash2, TrendingDown, TrendingUp, Undo2, Wallet } from 'lucide-react';
+import { AlertTriangle, Banknote, Building2, Check, Download, FileText, Landmark, Minus, Pencil, Printer, RefreshCw, Send, Trash2, TrendingDown, TrendingUp, Undo2, Wallet } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from '@/lib/router';
+import { Link, useNavigate, useParams } from '@/lib/router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { DataTable, type Column } from '../../components/common/DataTable';
@@ -31,6 +31,31 @@ import { useLocalTable } from './useLocalTable';
 const STEPS: PayRunStatus[] = ['draft', 'pending', 'approved', 'paid'];
 
 /** Where the run is and what happens next, in one band: four compact steps, then the sentence for this viewer. */
+/** People in an unpaid run whose basic salary is 0: the server refuses to submit or approve until it is entered. */
+function MissingSalary({ run }: { run: PayRunDetail }) {
+  const { t } = useTranslation();
+  const missing = run.lines.filter((l) => l.item.basic === 0);
+  if (!missing.length || (run.status !== 'draft' && run.status !== 'pending')) return null;
+  const fix = run.status === 'draft' ? t('payroll.missingSalary.draft') : run.canApprove ? t('payroll.missingSalary.approver') : t('payroll.missingSalary.waiting');
+  return (
+    <section role="alert" className="mb-6 flex gap-3 rounded-md bg-danger-tint px-4 py-3 sm:px-5">
+      <AlertTriangle className="mt-0.5 size-5 shrink-0 text-danger-text" aria-hidden />
+      <div className="min-w-0">
+        <p className="text-label font-semibold text-danger-text">{t('payroll.missingSalary.title', { n: missing.length })}</p>
+        <p className="text-body-sm text-ink">{fix}</p>
+        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-body-sm">
+          {missing.map((l) => (
+            <li key={l.employeeId}>
+              {fullName(l.employee)} <span className="text-ink-muted">({l.employee.employeeCode})</span>{' '}
+              <Link to={`/employees/${l.employeeId}/edit`} className="font-medium text-primary-hover underline-offset-2 hover:underline">{t('payroll.missingSalary.edit')}</Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
 function StatusBand({ run, message }: { run: PayRunDetail; message: string }) {
   const { t } = useTranslation();
   const at = STEPS.indexOf(run.status);
@@ -271,11 +296,12 @@ export function PayRunPage() {
             {run.canEdit && <Button variant="subtle" size="icon" aria-label={t('payroll.deleteDraft')} title={t('payroll.deleteDraft')} onClick={() => setAction('delete')}><Trash2 /></Button>}
             {run.canSubmit && <Button onClick={() => setAction('submit')}><Send />{t('payroll.submit')}</Button>}
             {run.canApprove && <Button variant="outline" onClick={() => setReturning(true)}><Undo2 />{t('payroll.return')}</Button>}
-            {run.canApprove && <Button onClick={() => setAction('approve')}><Check />{t('payroll.approve')}</Button>}
+            {run.canApprove && <Button onClick={() => setAction('approve')} disabled={run.lines.some((l) => l.item.basic === 0)}><Check />{t('payroll.approve')}</Button>}
             {run.canPay && <Button onClick={() => setAction('pay')}><Wallet />{t('payroll.markPaid')}</Button>}
           </>
         }
       />
+      <MissingSalary run={run} />
       <StatusBand run={run} message={banner} />
       <div className="mb-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
         <DashboardCard icon={Banknote} label={t('payroll.totalNet')} value={<MoneyValue amount={run.totalNet} symbol={cur.symbol} />} meta={<>{t('payroll.employeesN', { n: run.employeeCount })}{run.previous && <> · <Delta now={run.totalNet} before={run.previous.totalNet} /></>}</>} />
