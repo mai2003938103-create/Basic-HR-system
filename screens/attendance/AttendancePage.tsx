@@ -2,11 +2,11 @@ import { Download, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../../components/ui/button';
-import { Card, CardHeader, CardTitle } from '../../components/ui/card';
+import { Card } from '../../components/ui/card';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { FilterBar } from '../../components/common/FilterBar';
 import { DatePicker, FilterDropdown, SearchBar } from '../../components/common/inputs';
-import { PageHeader, PermissionGate } from '../../components/common/layout-bits';
+import { ListToolbar, PageHeader, PermissionGate } from '../../components/common/layout-bits';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../auth/useAuth';
 import { useDepartments } from '../../hooks/useDepartments';
@@ -61,24 +61,26 @@ export function AttendancePage() {
     <>
       <PageHeader title={t('attendance.title')} />
       {can('attendance.check') && user?.employee && <div className="mb-6"><CheckInCard onChange={q.reload} /></div>}
-      <Card>
-        <CardHeader>
-          <CardTitle>{t('attendance.history')}</CardTitle>
-          {team && (
-            <PermissionGate permission="attendance.manage">
-              <Button variant="outline" onClick={exportCsv} loading={exporting}><Download />{t('attendance.exportCsv')}</Button>
-            </PermissionGate>
-          )}
-        </CardHeader>
-        <FilterBar activeCount={['search', 'from', 'to', 'status', 'departmentId'].filter((k) => lq.params[k]).length}>
-          {team && <SearchBar value={lq.searchInput} onChange={lq.setSearch} placeholder={t('common.searchEmployee')} className="md:w-64" />}
-          <label className="flex flex-col gap-1 text-body-sm text-ink-muted">{t('common.from')}<DatePicker className="w-full md:w-44" value={(lq.params.from as string) ?? ''} onChange={(e) => lq.setFilter('from', e.target.value || undefined)} /></label>
-          <label className="flex flex-col gap-1 text-body-sm text-ink-muted">{t('common.to')}<DatePicker className="w-full md:w-44" value={(lq.params.to as string) ?? ''} onChange={(e) => lq.setFilter('to', e.target.value || undefined)} /></label>
+      {/* With the check-in card above, a heading separates the history; otherwise the page header already names it. */}
+      <h2 className={can('attendance.check') && user?.employee ? 'mb-3 text-subhead' : 'sr-only'}>{t('attendance.history')}</h2>
+      <ListToolbar
+        actions={team && (
+          <PermissionGate permission="attendance.manage">
+            <Button variant="outline" onClick={exportCsv} loading={exporting}><Download />{t('attendance.exportCsv')}</Button>
+          </PermissionGate>
+        )}
+      >
+        {team && <SearchBar value={lq.searchInput} onChange={lq.setSearch} placeholder={t('common.searchEmployee')} className="sm:w-64" />}
+        <FilterBar className="p-0" activeCount={['from', 'to', 'status', 'departmentId'].filter((k) => lq.params[k]).length}>
+          <label className="flex items-center gap-2 whitespace-nowrap text-body-sm text-ink-muted">{t('common.from')}<DatePicker className="w-full md:w-40" value={(lq.params.from as string) ?? ''} onChange={(e) => lq.setFilter('from', e.target.value || undefined)} /></label>
+          <label className="flex items-center gap-2 whitespace-nowrap text-body-sm text-ink-muted">{t('common.to')}<DatePicker className="w-full md:w-40" value={(lq.params.to as string) ?? ''} onChange={(e) => lq.setFilter('to', e.target.value || undefined)} /></label>
           <FilterDropdown label={t('common.status')} value={lq.params.status as string | undefined} onChange={(v) => lq.setFilter('status', v)} allLabel={t('employees.allStatuses')} options={STATUSES.map((s) => ({ value: s, label: t(`status.attendance.${s}`) }))} />
           {user?.scope === 'all' && (
             <FilterDropdown label={t('employees.department')} value={lq.params.departmentId as string | undefined} onChange={(v) => lq.setFilter('departmentId', v)} allLabel={t('employees.allDepartments')} options={(depts.data ?? []).map((d) => ({ value: d.id, label: localName(d) }))} />
           )}
         </FilterBar>
+      </ListToolbar>
+      <Card>
         <DataTable
           columns={columns}
           rows={q.data?.data ?? []}

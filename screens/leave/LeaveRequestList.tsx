@@ -7,8 +7,8 @@ import { Card } from '../../components/ui/card';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { cn } from '@/lib/utils';
-import { FilterBar } from '../../components/common/FilterBar';
 import { FilterDropdown, SearchBar } from '../../components/common/inputs';
+import { ListToolbar } from '../../components/common/layout-bits';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { cleanParams, useListQuery } from '../../hooks/useListQuery';
 import { useQuery } from '../../hooks/useQuery';
@@ -70,56 +70,58 @@ export function LeaveRequestList({ mode, refreshKey, onChanged }: { mode: Mode; 
   ];
 
   return (
-    <Card>
-      {mode !== 'mine' ? (
-        <FilterBar activeCount={['search', 'status'].filter((k) => lq.params[k]).length}>
-          <SearchBar value={lq.searchInput} onChange={lq.setSearch} placeholder={t('common.searchEmployee')} className="md:w-64" />
-          {mode === 'all' && <FilterDropdown label={t('common.status')} value={lq.params.status as string | undefined} onChange={(v) => lq.setFilter('status', v)} allLabel={t('employees.allStatuses')} options={['pending', 'approved', 'rejected', 'cancelled'].map((s) => ({ value: s, label: t(`status.leave.${s}`) }))} />}
-        </FilterBar>
-      ) : (
-        <FilterBar activeCount={lq.params.status ? 1 : 0}>
+    <>
+      <ListToolbar>
+        {mode !== 'mine' ? (
+          <>
+            <SearchBar value={lq.searchInput} onChange={lq.setSearch} placeholder={t('common.searchEmployee')} className="sm:w-64" />
+            {mode === 'all' && <FilterDropdown label={t('common.status')} value={lq.params.status as string | undefined} onChange={(v) => lq.setFilter('status', v)} allLabel={t('employees.allStatuses')} options={['pending', 'approved', 'rejected', 'cancelled'].map((s) => ({ value: s, label: t(`status.leave.${s}`) }))} />}
+          </>
+        ) : (
           <FilterDropdown label={t('common.status')} value={lq.params.status as string | undefined} onChange={(v) => lq.setFilter('status', v)} allLabel={t('employees.allStatuses')} options={['pending', 'approved', 'rejected', 'cancelled'].map((s) => ({ value: s, label: t(`status.leave.${s}`) }))} />
-        </FilterBar>
-      )}
-      <DataTable
-        columns={columns}
-        rows={q.data?.data ?? []}
-        total={q.data?.meta.total ?? 0}
-        params={lq.params}
-        loading={q.loading}
-        error={q.error}
-        onRetry={q.reload}
-        onSortChange={lq.setSort}
-        onPageChange={lq.setPage}
-        emptyTitle={mode === 'approvals' ? t('leave.noPending') : t('leave.emptyTitle')}
-        mobileCard={(r) => (
-          <div className="flex flex-col gap-2 px-4 py-3">
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-medium">{mode !== 'mine' ? `${fullName(r.employee)} · ` : ''}{localName(r.leaveType)}</p>
-                <p className="tabular text-body-sm text-ink-muted">
-                  {formatDate(r.startDate)}{r.endDate !== r.startDate ? ` – ${formatDate(r.endDate)}` : ''} · {t('leave.daysN', { n: r.days })}
-                </p>
-              </div>
-              <StatusBadge kind="leave" value={r.status} />
-            </div>
-            <p className="line-clamp-2 text-body-sm">{r.reason}</p>
-            {r.decisionNote && <p className="text-body-sm text-ink-muted">{t('leave.decisionNote')}: {r.decisionNote}</p>}
-            {(r.documentUrl || r.canApprove || (r.canCancel && mode !== 'approvals')) && actions(r, 'start')}
-          </div>
         )}
-      />
-      <ConfirmDialog
-        open={!!action}
-        onOpenChange={(o) => !o && setAction(null)}
-        title={action?.kind === 'reject' ? t('leave.rejectTitle') : action?.kind === 'approve' ? t('leave.confirmApprove') : t('leave.confirmCancel')}
-        description={action ? `${fullName(action.req.employee)} · ${localName(action.req.leaveType)} · ${formatDate(action.req.startDate)} – ${formatDate(action.req.endDate)}` : undefined}
-        confirmLabel={action?.kind === 'reject' ? t('leave.reject') : action?.kind === 'approve' ? t('leave.approve') : t('leave.cancel')}
-        tone={action?.kind === 'approve' ? 'primary' : 'danger'}
-        requireReason={action?.kind === 'reject'}
-        reasonLabel={t('leave.rejectReason')}
-        onConfirm={run}
-      />
-    </Card>
+      </ListToolbar>
+      <Card>
+        <DataTable
+          columns={columns}
+          rows={q.data?.data ?? []}
+          total={q.data?.meta.total ?? 0}
+          params={lq.params}
+          loading={q.loading}
+          error={q.error}
+          onRetry={q.reload}
+          onSortChange={lq.setSort}
+          onPageChange={lq.setPage}
+          emptyTitle={mode === 'approvals' ? t('leave.noPending') : t('leave.emptyTitle')}
+          mobileCard={(r) => (
+            <div className="flex flex-col gap-2 px-4 py-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-medium">{mode !== 'mine' ? `${fullName(r.employee)} · ` : ''}{localName(r.leaveType)}</p>
+                  <p className="tabular text-body-sm text-ink-muted">
+                    {formatDate(r.startDate)}{r.endDate !== r.startDate ? ` – ${formatDate(r.endDate)}` : ''} · {t('leave.daysN', { n: r.days })}
+                  </p>
+                </div>
+                <StatusBadge kind="leave" value={r.status} />
+              </div>
+              <p className="line-clamp-2 text-body-sm">{r.reason}</p>
+              {r.decisionNote && <p className="text-body-sm text-ink-muted">{t('leave.decisionNote')}: {r.decisionNote}</p>}
+              {(r.documentUrl || r.canApprove || (r.canCancel && mode !== 'approvals')) && actions(r, 'start')}
+            </div>
+          )}
+        />
+        <ConfirmDialog
+          open={!!action}
+          onOpenChange={(o) => !o && setAction(null)}
+          title={action?.kind === 'reject' ? t('leave.rejectTitle') : action?.kind === 'approve' ? t('leave.confirmApprove') : t('leave.confirmCancel')}
+          description={action ? `${fullName(action.req.employee)} · ${localName(action.req.leaveType)} · ${formatDate(action.req.startDate)} – ${formatDate(action.req.endDate)}` : undefined}
+          confirmLabel={action?.kind === 'reject' ? t('leave.reject') : action?.kind === 'approve' ? t('leave.approve') : t('leave.cancel')}
+          tone={action?.kind === 'approve' ? 'primary' : 'danger'}
+          requireReason={action?.kind === 'reject'}
+          reasonLabel={t('leave.rejectReason')}
+          onConfirm={run}
+        />
+      </Card>
+    </>
   );
 }
