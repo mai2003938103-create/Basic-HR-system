@@ -7,7 +7,7 @@ import { Card } from '../../components/ui/card';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { FilterDropdown, SearchBar } from '../../components/common/inputs';
-import { PageHeader, PermissionGate } from '../../components/common/layout-bits';
+import { ListToolbar, PageHeader, PermissionGate } from '../../components/common/layout-bits';
 import { RowActions } from '../../components/common/RowActions';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../auth/useAuth';
@@ -41,12 +41,16 @@ export function PositionsPage() {
 
   return (
     <>
-      <PageHeader title={t('positions.title')} actions={<PermissionGate permission="position.manage"><Button onClick={() => setEditing(null)}><Plus />{t('positions.add')}</Button></PermissionGate>} />
+      <PageHeader title={t('positions.title')} />
+      <ListToolbar
+        actions={
+          <PermissionGate permission="position.manage"><Button onClick={() => setEditing(null)}><Plus />{t('positions.add')}</Button></PermissionGate>
+        }
+      >
+        <SearchBar value={lq.searchInput} onChange={lq.setSearch} />
+        <FilterDropdown label={t('employees.department')} value={lq.params.departmentId as string | undefined} onChange={(v) => lq.setFilter('departmentId', v)} allLabel={t('employees.allDepartments')} options={(depts.data ?? []).map((d) => ({ value: d.id, label: localName(d) }))} />
+      </ListToolbar>
       <Card>
-        <div className="flex flex-wrap gap-3 p-4">
-          <SearchBar value={lq.searchInput} onChange={lq.setSearch} />
-          <FilterDropdown label={t('employees.department')} value={lq.params.departmentId as string | undefined} onChange={(v) => lq.setFilter('departmentId', v)} allLabel={t('employees.allDepartments')} options={(depts.data ?? []).map((d) => ({ value: d.id, label: localName(d) }))} />
-        </div>
         <DataTable
           columns={columns}
           rows={q.data?.data ?? []}

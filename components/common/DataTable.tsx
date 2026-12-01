@@ -85,7 +85,7 @@ export function DataTable<T extends { id: string }>(p: DataTableProps<T>) {
                 className={cn('border-t border-border hover:bg-surface-sunken', p.onRowClick && 'cursor-pointer')}
               >
                 {p.columns.map((c) => (
-                  <td key={c.key} className={cn('px-4 py-3 align-middle first:pl-6 last:pr-6', c.align === 'right' && 'whitespace-nowrap text-right tabular', c.className)}>
+                  <td key={c.key} className={cn('px-4 py-2.5 align-middle first:pl-6 last:pr-6', c.align === 'right' && 'whitespace-nowrap text-right tabular', c.className)}>
                     {c.cell ? c.cell(r) : String((r as Record<string, unknown>)[c.key] ?? '')}
                   </td>
                 ))}

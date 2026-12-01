@@ -5,7 +5,7 @@ import { Link, useNavigate } from '@/lib/router';
 import { toast } from 'sonner';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { FormField } from '../../components/common/FormField';
-import { DashboardCard, MoneyValue, PageHeader, PermissionGate } from '../../components/common/layout-bits';
+import { ListToolbar, DashboardCard, MoneyValue, PageHeader, PermissionGate } from '../../components/common/layout-bits';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { Button } from '../../components/ui/button';
 import { Card } from '../../components/ui/card';
@@ -71,7 +71,7 @@ export function PayrollPage() {
 
   const columns: Column<PayRunSummary>[] = [
     { key: 'period', header: t('payroll.period'), sortable: true, cell: (r) => <Link to={`/payroll/${r.id}`} className="font-medium text-primary-hover hover:underline">{formatPeriod(r.period)}</Link> },
-    { key: 'employeeCount', header: t('payroll.employees'), sortable: true, align: 'right', cell: (r) => r.employeeCount },
+    { key: 'employeeCount', header: t('payroll.headcount'), sortable: true, align: 'right', cell: (r) => r.employeeCount },
     { key: 'totalGross', header: t('payroll.gross'), sortable: true, align: 'right', cell: (r) => formatAmount(r.totalGross) },
     { key: 'totalNet', header: t('payroll.net'), sortable: true, align: 'right', cell: (r) => <span className="font-medium">{formatAmount(r.totalNet)}</span> },
     { key: 'payDate', header: t('payroll.payDate'), cell: (r) => <span className="tabular">{formatDate(r.payDate)}</span> },
@@ -81,17 +81,19 @@ export function PayrollPage() {
 
   return (
     <>
-      <PageHeader title={t('payroll.title')} subtitle={t('payroll.subtitle')} actions={<PermissionGate permission="payroll.manage"><Button onClick={() => setCreating(true)}><Plus />{t('payroll.newRun')}</Button></PermissionGate>} />
+      <PageHeader title={t('payroll.title')} />
+      <ListToolbar actions={<PermissionGate permission="payroll.manage"><Button onClick={() => setCreating(true)}><Plus />{t('payroll.newRun')}</Button></PermissionGate>}>
+        <p className="text-body-sm text-ink-muted md:flex md:min-h-10 md:items-center">{latest ? `${t('payroll.summaryFor', { period: formatPeriod(latest.period) })} · ${t('payroll.amountsIn', { symbol: cur.symbol })}` : t('payroll.subtitle')}</p>
+      </ListToolbar>
       {latest && (
-        <div className="mb-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
-          <DashboardCard icon={Banknote} label={t('payroll.latestNet', { period: formatPeriod(latest.period) })} value={<MoneyValue amount={latest.totalNet} symbol={cur.symbol} />} meta={<StatusBadge kind="payroll" value={latest.status} className="bg-surface-card" />} to={`/payroll/${latest.id}`} />
-          <DashboardCard icon={ReceiptText} label={t('payroll.gross')} value={<MoneyValue amount={latest.totalGross} symbol={cur.symbol} />} meta={formatPeriod(latest.period)} />
+        <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <DashboardCard icon={Banknote} label={t('payroll.latestNet')} value={<MoneyValue amount={latest.totalNet} symbol={cur.symbol} />} meta={<StatusBadge kind="payroll" value={latest.status} className="bg-surface-card" />} to={`/payroll/${latest.id}`} />
+          <DashboardCard icon={ReceiptText} label={t('payroll.gross')} value={<MoneyValue amount={latest.totalGross} symbol={cur.symbol} />} meta={<><span className="block">{t('payroll.withheldTax', { amount: m(latest.totalTax) })}</span><span className="block">{t('payroll.withheldSs', { amount: m(latest.totalSsEmployee) })}</span></>} />
           <DashboardCard icon={Building2} label={t('payroll.employerCost')} value={<MoneyValue amount={latest.totalEmployerCost} symbol={cur.symbol} />} meta={t('payroll.employerCostHint')} />
-          <DashboardCard icon={Users} label={t('payroll.employees')} value={latest.employeeCount} meta={t('payroll.taxAndSs', { tax: m(latest.totalTax), ss: m(latest.totalSsEmployee) })} />
+          <DashboardCard icon={Users} label={t('payroll.headcount')} value={t('payroll.employeesN', { n: latest.employeeCount })} />
         </div>
       )}
       <Card>
-        <p className="px-6 pt-4 text-right text-body-sm text-ink-muted">{t('payroll.amountsIn', { symbol: cur.symbol })}</p>
         <DataTable
           columns={columns}
           rows={table.rows}

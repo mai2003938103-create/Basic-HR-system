@@ -38,7 +38,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader showTitle title={t('dashboard.title')} subtitle={user?.employee ? t('dashboard.greeting', { name: fullName(user.employee) }) : user?.email} />
+      <PageHeader title={t('dashboard.title')} subtitle={user?.employee ? t('dashboard.greeting', { name: fullName(user.employee) }) : user?.email} />
       {/* Managers already see their team's numbers in "today's team"; the company figures are for HR. */}
       {company && (summary.error ? <ErrorState onRetry={summary.reload} message={apiError(summary.error).messageKey} /> : !s ? <LoadingState rows={2} /> : (
         <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-6 xl:grid-cols-4">

@@ -28,49 +28,49 @@ colors:
 typography:
   clock:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "40px"
+    fontSize: "36px"
     fontWeight: 700
     lineHeight: "48px"
   stat-money:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "26px"
+    fontSize: "22px"
     fontWeight: 700
-    lineHeight: "38px"
+    lineHeight: "34px"
   display:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "30px"
+    fontSize: "24px"
     fontWeight: 700
-    lineHeight: "38px"
+    lineHeight: "36px"
   headline:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "28px"
+    fontSize: "22px"
     fontWeight: 600
-    lineHeight: "40px"
+    lineHeight: "34px"
   title:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "20px"
+    fontSize: "18px"
     fontWeight: 600
     lineHeight: "30px"
   body:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "16px"
+    fontSize: "14px"
     fontWeight: 400
-    lineHeight: "28px"
+    lineHeight: "24px"
   label:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
     fontSize: "14px"
     fontWeight: 500
-    lineHeight: "22px"
+    lineHeight: "24px"
   subhead:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "16px"
+    fontSize: "15px"
     fontWeight: 600
     lineHeight: "26px"
   caption:
     fontFamily: '"Noto Sans", "Noto Sans Lao", "Phetsarath OT", system-ui, sans-serif'
-    fontSize: "12px"
+    fontSize: "13px"
     fontWeight: 600
-    lineHeight: "18px"
+    lineHeight: "22px"
 rounded:
   sm: "8px"
   md: "12px"
@@ -186,26 +186,27 @@ components:
 
 | Token | ນ້ຳໜັກ | ລາວ | ອັງກິດ | ໃຊ້ກັບ |
 |---|---|---|---|---|
-| Display (`stat-value`) | 700 | 30 / 42 | 30 / 38 | ຕົວເລກສະຖິຕິ ແລະ ຄ່າສຳຄັນ |
-| Stat Money (`stat-money`) | 700 | 26 / 40 | 26 / 38 | ຈຳນວນເງິນກີບໃນກາດສະຖິຕິ (10 ຫຼັກຢູ່ແຖວດຽວໃນ 4 ຖັນ) |
-| Headline (`page-title`) | 600 | 28 / 42 | 28 / 40 | ຫົວຂໍ້ຫຼັກຂອງໜ້າ |
-| Title (`section-title`) | 600 | 20 / 32 | 20 / 30 | ຫົວຂໍ້ card ແລະ dialog |
-| Subhead | 600 | 16 / 28 | 16 / 26 | ຫົວຂໍ້ກຸ່ມຟອມ ແລະ ຫົວຂໍ້ຍ່ອຍ |
-| Body | 400 | 16 / 28 | 15 / 24 | ຂໍ້ຄວາມຫຼັກ, ຄ່າໃນຟອມ ແລະ cell |
-| Body small (`body-sm`) | 400 | 14 / 24 | 13 / 21 | ຂໍ້ຄວາມປະກອບ, meta |
-| Label | 500 | 15 / 26 | 14 / 22 | ປ້າຍກຳກັບ, ປຸ່ມ, ແຖບນຳທາງ |
+| Display (`stat-value`) | 700 | 24 / 36 | 24 / 32 | ຕົວເລກສະຖິຕິ ແລະ ຄ່າສຳຄັນ |
+| Stat Money (`stat-money`) | 700 | 22 / 34 | 22 / 32 | ຈຳນວນເງິນກີບໃນກາດສະຖິຕິ (10 ຫຼັກຢູ່ແຖວດຽວໃນ 4 ຖັນ) |
+| Headline (`page-title`) | 600 | 22 / 34 | 22 / 32 | ຫົວຂໍ້ຫຼັກຂອງໜ້າ |
+| Title (`section-title`) | 600 | 18 / 30 | 18 / 28 | ຫົວຂໍ້ card ແລະ dialog |
+| Subhead | 600 | 15 / 26 | 15 / 24 | ຫົວຂໍ້ກຸ່ມຟອມ ແລະ ຫົວຂໍ້ຍ່ອຍ |
+| Body | 400 | 14 / 24 | 14 / 22 | ຂໍ້ຄວາມຫຼັກ, ຄ່າໃນຟອມ ແລະ cell |
+| Body small (`body-sm`) | 400 | 13 / 22 | 13 / 20 | ຂໍ້ຄວາມປະກອບ, meta |
+| Label | 500 | 14 / 24 | 14 / 22 | ປ້າຍກຳກັບ, ປຸ່ມ, ແຖບນຳທາງ |
 | Caption | 600 | 13 / 22 | 12 / 18 | badge, ຫົວຕາຕະລາງ |
-| Clock | 700 | 40 / 52 | 40 / 48 | ໂມງສົດໃນກາດ check-in ເທົ່ານັ້ນ |
+| Clock | 700 | 36 / 48 | 36 / 44 | ໂມງສົດໃນກາດ check-in ເທົ່ານັ້ນ |
 
 ### Named Rules
 **The Lao-Line-Height Rule.** ສະຫຼະ ແລະ ວັນນະຍຸດລາວຊ້ອນຢູ່ເທິງ ແລະ ລຸ່ມພະຍັນຊະນະ (ເຊັ່ນ ເຂົ້າ, ຫຼື, ກູ້), ສະນັ້ນຂໍ້ຄວາມລາວໃຊ້ line-height ປະມານ **1.7** ສຳລັບເນື້ອຄວາມ ແລະ **1.5** ສຳລັບຫົວຂໍ້. ຢ່າໃຊ້ `leading-*` ຫຼື ຄວາມສູງຄົງທີ່ທີ່ຕັດຂໍ້ຄວາມ; ໃຊ້ text token ສະເໝີ.
 
-**The Lao-Minimum-Size Rule.** ຂໍ້ຄວາມລາວບໍ່ນ້ອຍກວ່າ **13px** (caption) ແລະ ຂໍ້ຄວາມທີ່ຕ້ອງອ່ານແທ້ບໍ່ນ້ອຍກວ່າ **14px**: ນ້ອຍກວ່ານັ້ນ ວັນນະຍຸດຈະມົວ ແລະ ຕິດກັນ. ຢ່າໃຊ້ letter-spacing ຫຼື uppercase ກັບຂໍ້ຄວາມລາວ.
+**The Lao-Minimum-Size Rule.** ຂໍ້ຄວາມລາວບໍ່ນ້ອຍກວ່າ **13px**: ນ້ອຍກວ່ານັ້ນ ວັນນະຍຸດຈະມົວ ແລະ ຕິດກັນ. ຢ່າໃຊ້ letter-spacing ຫຼື uppercase ກັບຂໍ້ຄວາມລາວ.
 
 ## Layout
 
 - ໃຊ້ spacing scale ທີ່ອີງຕາມ 4px: 4, 8, 12, 16, 24 ແລະ 32px. Card ມັກໃຊ້ padding 24px ແລະ gap 24px.
-- ເນື້ອຫາຫຼັກກວ້າງສູງສຸດ 1400px; padding 16px ໃນມືຖື ແລະ 32px ໃນ desktop.
+- ເນື້ອຫາຫຼັກກວ້າງສູງສຸດ 1400px ແລະ ຈັດຕິດຊ້າຍ (ຕິດກັບ sidebar, ບໍ່ຈັດກາງຈໍ); padding 16px ໃນມືຖື ແລະ 24px ຕັ້ງແຕ່ tablet ຂຶ້ນໄປ, ເທົ່າກັບ header ເພື່ອໃຫ້ຂອບຊ້າຍກົງກັນ.
+- ໜ້າລາຍການໃຊ້ `ListToolbar`: ຊ່ອງຄົ້ນຫາ ແລະ ຕົວກອງຢູ່ຊ້າຍ, ປຸ່ມເພີ່ມຢູ່ຂວາ, ໃນແຖວດຽວເທິງກາດຕາຕະລາງ.
 - App shell ມີ sidebar 248px ຕັ້ງແຕ່ 1024px ຂຶ້ນໄປ; ປັບເປັນ icon rail 72px ໃນຊ່ວງ 768–1023px; ຕ່ຳກວ່າ 768px ໃຊ້ drawer ກວ້າງ 280px.
 - Header ສູງ 64px ແລະ sticky. ໜ້າທົ່ວໄປຈັດເປັນ PageHeader → ສະຖິຕິຖ້າມີ → card/ເນື້ອຫາ.
 - ແຖວສະຖິຕິໃຊ້ 4 columns ໃນຈໍກວ້າງ, 2 columns ໃນຈໍກາງ, 1 column ໃນຈໍແຄບ; dashboard ຄົງ 2 columns ໃນມືຖື.

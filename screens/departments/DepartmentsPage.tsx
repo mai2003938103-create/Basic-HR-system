@@ -8,7 +8,7 @@ import { Card } from '../../components/ui/card';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { FilterDropdown, SearchBar } from '../../components/common/inputs';
-import { PageHeader, PermissionGate } from '../../components/common/layout-bits';
+import { ListToolbar, PageHeader, PermissionGate } from '../../components/common/layout-bits';
 import { RowActions } from '../../components/common/RowActions';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../auth/useAuth';
@@ -42,25 +42,24 @@ export function DepartmentsPage() {
 
   return (
     <>
-      <PageHeader
-        title={t('departments.title')}
+      <PageHeader title={t('departments.title')} />
+      <ListToolbar
         actions={
           <PermissionGate permission="department.manage">
             <Button onClick={() => setEditing(null)}><Plus />{t('departments.add')}</Button>
           </PermissionGate>
         }
-      />
+      >
+        <SearchBar value={lq.searchInput} onChange={lq.setSearch} />
+        <FilterDropdown
+          label={t('common.status')}
+          value={lq.params.isActive as string | undefined}
+          onChange={(v) => lq.setFilter('isActive', v)}
+          allLabel={t('common.all')}
+          options={[{ value: 'true', label: t('common.active') }, { value: 'false', label: t('common.inactive') }]}
+        />
+      </ListToolbar>
       <Card>
-        <div className="flex flex-wrap gap-3 p-4">
-          <SearchBar value={lq.searchInput} onChange={lq.setSearch} />
-          <FilterDropdown
-            label={t('common.status')}
-            value={lq.params.isActive as string | undefined}
-            onChange={(v) => lq.setFilter('isActive', v)}
-            allLabel={t('common.all')}
-            options={[{ value: 'true', label: t('common.active') }, { value: 'false', label: t('common.inactive') }]}
-          />
-        </div>
         <DataTable
           columns={columns}
           rows={q.data?.data ?? []}

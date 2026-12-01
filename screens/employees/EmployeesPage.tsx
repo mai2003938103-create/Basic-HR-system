@@ -6,7 +6,7 @@ import { Card } from '../../components/ui/card';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { FilterBar } from '../../components/common/FilterBar';
 import { FilterDropdown, SearchBar } from '../../components/common/inputs';
-import { PageHeader, PermissionGate } from '../../components/common/layout-bits';
+import { ListToolbar, PageHeader, PermissionGate } from '../../components/common/layout-bits';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useDepartments } from '../../hooks/useDepartments';
 import { cleanParams, useListQuery } from '../../hooks/useListQuery';
@@ -43,15 +43,15 @@ export function EmployeesPage() {
 
   return (
     <>
-      <PageHeader title={t('employees.title')} actions={<PermissionGate permission="employee.create"><Button asChild><Link to="/employees/new"><Plus />{t('employees.add')}</Link></Button></PermissionGate>} />
-      <Card>
-        <div className="flex flex-col gap-3 p-4 md:flex-row md:flex-wrap md:items-end">
-          <SearchBar value={lq.searchInput} onChange={lq.setSearch} placeholder={t('employees.searchPlaceholder')} className="sm:w-80" />
-          <FilterBar className="p-0" activeCount={['departmentId', 'status'].filter((k) => lq.params[k]).length}>
+      <PageHeader title={t('employees.title')} />
+      <ListToolbar actions={<PermissionGate permission="employee.create"><Button asChild><Link to="/employees/new"><Plus />{t('employees.add')}</Link></Button></PermissionGate>}>
+        <SearchBar value={lq.searchInput} onChange={lq.setSearch} placeholder={t('employees.searchPlaceholder')} className="sm:w-80" />
+        <FilterBar className="p-0" activeCount={['departmentId', 'status'].filter((k) => lq.params[k]).length}>
           <FilterDropdown label={t('employees.department')} value={lq.params.departmentId as string | undefined} onChange={(v) => lq.setFilter('departmentId', v)} allLabel={t('employees.allDepartments')} options={(depts.data ?? []).map((d) => ({ value: d.id, label: localName(d) }))} />
           <FilterDropdown label={t('employees.status')} value={lq.params.status as string | undefined} onChange={(v) => lq.setFilter('status', v)} allLabel={t('employees.allStatuses')} options={['active', 'probation', 'inactive', 'terminated'].map((s) => ({ value: s, label: t(`status.employment.${s}`) }))} />
-          </FilterBar>
-        </div>
+        </FilterBar>
+      </ListToolbar>
+      <Card>
         <DataTable
           columns={columns}
           rows={q.data?.data ?? []}

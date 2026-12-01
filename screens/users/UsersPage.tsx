@@ -9,7 +9,7 @@ import { Input } from '../../components/ui/input';
 import { ConfirmDialog } from '../../components/common/ConfirmDialog';
 import { DataTable, type Column } from '../../components/common/DataTable';
 import { FilterDropdown, SearchBar } from '../../components/common/inputs';
-import { PageHeader, PermissionGate } from '../../components/common/layout-bits';
+import { ListToolbar, PageHeader, PermissionGate } from '../../components/common/layout-bits';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { useAuth } from '../../auth/useAuth';
 import { cleanParams, useListQuery } from '../../hooks/useListQuery';
@@ -65,13 +65,17 @@ export function UsersPage() {
 
   return (
     <>
-      <PageHeader title={t('users.title')} actions={<PermissionGate permission="user.manage"><Button onClick={() => setEditing(null)}><Plus />{t('users.add')}</Button></PermissionGate>} />
+      <PageHeader title={t('users.title')} />
+      <ListToolbar
+        actions={
+          <PermissionGate permission="user.manage"><Button onClick={() => setEditing(null)}><Plus />{t('users.add')}</Button></PermissionGate>
+        }
+      >
+        <SearchBar value={lq.searchInput} onChange={lq.setSearch} />
+        <FilterDropdown label={t('users.roles')} value={lq.params.role as string | undefined} onChange={(v) => lq.setFilter('role', v)} allLabel={t('common.all')} options={['super_admin', 'hr_admin', 'manager', 'employee'].map((r) => ({ value: r, label: t(`roles.names.${r}`) }))} />
+        <FilterDropdown label={t('common.status')} value={lq.params.isActive as string | undefined} onChange={(v) => lq.setFilter('isActive', v)} allLabel={t('common.all')} options={[{ value: 'true', label: t('common.active') }, { value: 'false', label: t('common.inactive') }]} />
+      </ListToolbar>
       <Card>
-        <div className="flex flex-wrap gap-3 p-4">
-          <SearchBar value={lq.searchInput} onChange={lq.setSearch} />
-          <FilterDropdown label={t('users.roles')} value={lq.params.role as string | undefined} onChange={(v) => lq.setFilter('role', v)} allLabel={t('common.all')} options={['super_admin', 'hr_admin', 'manager', 'employee'].map((r) => ({ value: r, label: t(`roles.names.${r}`) }))} />
-          <FilterDropdown label={t('common.status')} value={lq.params.isActive as string | undefined} onChange={(v) => lq.setFilter('isActive', v)} allLabel={t('common.all')} options={[{ value: 'true', label: t('common.active') }, { value: 'false', label: t('common.inactive') }]} />
-        </div>
         <DataTable columns={columns} rows={q.data?.data ?? []} total={q.data?.meta.total ?? 0} params={lq.params} loading={q.loading} error={q.error} onRetry={q.reload} onSortChange={lq.setSort} onPageChange={lq.setPage} emptyTitle={t('users.emptyTitle')} />
       </Card>
       <UserFormDialog open={editing !== undefined} onOpenChange={(o) => !o && setEditing(undefined)} user={editing} onSaved={q.reload} />

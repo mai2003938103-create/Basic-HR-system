@@ -6,7 +6,7 @@ import { useAuth } from '../../auth/useAuth';
 
 /**
  * Page title row. The header bar already names the module, so the big title shows only where it adds
- * something the bar cannot (`showTitle`: the dashboard, a pay run's month, a department's name, add vs edit).
+ * something the bar cannot (`showTitle`: a pay run's month, a department's name, add vs edit).
  * Hidden titles stay as the page's h1 for screen readers.
  */
 export function PageHeader({ title, actions, subtitle, showTitle = false }: { title: string; actions?: ReactNode; subtitle?: ReactNode; showTitle?: boolean }) {
@@ -18,6 +18,19 @@ export function PageHeader({ title, actions, subtitle, showTitle = false }: { ti
         {subtitle && <p className="text-body-sm text-ink-muted">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+/**
+ * The one row above a list: search and filters on the left, the page's add button on the right.
+ * It sits outside the table card so the rows start higher on the screen.
+ */
+export function ListToolbar({ children, actions }: { children: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-start print:hidden">
+      <div className="flex min-w-0 flex-1 flex-col gap-3 md:flex-row md:flex-wrap md:items-center">{children}</div>
+      {actions && <div className="flex shrink-0 flex-wrap justify-end gap-2">{actions}</div>}
     </div>
   );
 }
@@ -63,7 +76,7 @@ export function DashboardCard({ label, value, icon: Icon, tone = 'primary', meta
   }[tone];
   const body = (
     // Icon sits beside the label so the value and meta get the card's full width (kip amounts are long).
-    <div data-testid="stat-card" className={cn('flex h-full min-w-0 flex-col gap-1 rounded-md border p-4 transition-shadow sm:p-5', featured ? 'border-transparent bg-brand text-on-secondary' : 'border-border bg-surface-card shadow-card', to && 'hover:shadow-overlay')}>
+    <div data-testid="stat-card" className={cn('flex h-full min-w-0 flex-col gap-1 rounded-md border p-4 transition-shadow', featured ? 'border-transparent bg-brand text-on-secondary' : 'border-border bg-surface-card shadow-card', to && 'hover:shadow-overlay')}>
       <div className={cn('flex items-center gap-2 text-label', featured ? 'text-on-secondary-muted' : 'text-ink-muted')}>
         <span className={cn('grid size-8 shrink-0 place-items-center rounded-sm', tile)}>
           <Icon className="size-4" aria-hidden />
