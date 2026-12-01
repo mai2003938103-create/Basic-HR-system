@@ -292,7 +292,7 @@ export function PayRunPage() {
               type="button"
               aria-pressed={changedOnly}
               onClick={() => setChangedOnly((v) => !v)}
-              className={cn('flex h-10 items-center gap-2 rounded-pill border px-4 text-label', changedOnly ? 'border-primary bg-primary-tint text-primary-hover' : 'border-border-strong bg-surface-card text-ink hover:bg-surface-sunken')}
+              className={cn('flex h-9 items-center gap-2 rounded-sm border px-3 text-label', changedOnly ? 'border-primary bg-primary-tint text-primary-hover' : 'border-border-strong bg-surface-card text-ink hover:bg-surface-sunken')}
             >
               {changedOnly && <Check className="size-4" aria-hidden />}
               {t('payroll.changedOnly', { n: changedCount })}

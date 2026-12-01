@@ -126,7 +126,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
   const initials = (user?.employee?.firstName ?? user?.email ?? '?').slice(0, 1).toUpperCase();
 
   return (
-    <header className="sticky top-0 z-30 flex print:hidden h-16 items-center gap-2 border-b border-border bg-surface-card px-4 md:px-6">
+    <header className="sticky top-0 z-30 flex print:hidden h-14 items-center gap-2 border-b border-border bg-surface-card px-4 md:px-6">
       <Button variant="subtle" size="icon" className="md:hidden" aria-label={t('common.openMenu')} onClick={onMenu}>
         <Menu />
       </Button>
@@ -138,7 +138,7 @@ export function Header({ onMenu }: { onMenu: () => void }) {
       <Notifications />
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <button type="button" className="flex items-center gap-2 rounded-pill py-1 pl-1 pr-3 hover:bg-surface-sunken" aria-label={t('common.user')}>
+          <button type="button" className="flex items-center gap-2 rounded-sm py-1 pl-1 pr-2 hover:bg-surface-sunken" aria-label={t('common.user')}>
             {user?.employee ? <Avatar employee={user.employee} size="sm" /> : <span className="grid size-8 place-items-center rounded-pill bg-accent-tint text-label font-semibold text-accent">{initials}</span>}
             <span className="hidden max-w-[160px] truncate text-label sm:inline">{name}</span>
           </button>

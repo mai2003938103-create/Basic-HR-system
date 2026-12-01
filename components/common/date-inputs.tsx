@@ -193,7 +193,7 @@ export function MonthPicker({ value = '', onChange, name, min, max, className, d
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" name={name} disabled={disabled} {...aria} className={cn(fieldClass, 'flex h-10 items-center justify-between gap-2 text-left', className)}>
+        <button type="button" name={name} disabled={disabled} {...aria} className={cn(fieldClass, 'flex h-9 items-center justify-between gap-2 text-left', className)}>
           <span className={cn('truncate', !label && 'text-ink-muted')}>{label || placeholder || t('common.choose')}</span>
           <CalendarDays className="size-4 shrink-0 text-ink-muted" aria-hidden />
         </button>

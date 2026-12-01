@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { visibleNav } from '../../lib/permissions';
 
-/** Navigation list: pills on the brand gradient; the active item is a white pill. */
+/** Navigation list on the brand gradient: 8px rows; the current page is a translucent white row in full white text. */
 export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: { can: (p: string) => boolean; collapsed?: boolean; onNavigate?: () => void; badges?: Record<string, number> }) {
   const { t } = useTranslation();
   const items = visibleNav(can);
@@ -19,9 +19,9 @@ export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: 
   const [opened, setOpened] = useState<Record<string, boolean>>({});
 
   // Slightly shorter items on short screens (laptops at 125–150% scaling) so the whole menu usually fits.
-  const row = 'flex h-10 shrink-0 items-center gap-3 rounded-pill px-3 text-label transition-colors focus-visible:outline-on-secondary [@media(max-height:760px)]:h-9';
+  const row = 'flex h-9 shrink-0 items-center gap-3 rounded-sm px-3 text-label transition-colors focus-visible:outline-on-secondary [@media(max-height:760px)]:h-8';
   const idle = 'text-on-secondary-muted hover:bg-white/10 hover:text-on-secondary';
-  const current = 'bg-surface-card font-semibold text-primary-hover';
+  const current = 'bg-white/15 font-semibold text-on-secondary';
 
   const link = (i: (typeof items)[number]) => {
     const children = collapsed ? [] : (i.children ?? []).filter((c) => !c.permission || can(c.permission));
@@ -31,8 +31,8 @@ export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: 
       const activeTab = inside ? (children.some((c) => c.tab === currentTab) ? currentTab : children[0].tab) : null;
       const subId = `nav-${i.key}-sub`;
       return (
-        <div key={i.key} className="flex flex-col gap-1">
-          <div className={cn('relative flex items-center rounded-pill', inside ? 'font-semibold text-on-secondary' : idle)}>
+        <div key={i.key} className="flex flex-col gap-0.5">
+          <div className={cn('relative flex items-center rounded-sm', inside ? 'font-semibold text-on-secondary' : idle)}>
             <NavLink to={`${i.to}?tab=${children[0].tab}`} data-key={i.key} onClick={() => { setOpened((o) => ({ ...o, [i.key]: true })); onNavigate?.(); }} className={cn(row, 'flex-1 pr-10 hover:bg-white/10', inside && 'font-semibold text-on-secondary')} aria-current={undefined}>
               <i.icon className="size-5 shrink-0" aria-hidden />
               <span className="flex-1">{t(`nav.${i.key}`)}</span>
@@ -43,13 +43,13 @@ export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: 
               aria-controls={subId}
               aria-label={t(open ? 'common.collapse' : 'common.expand', { name: t(`nav.${i.key}`) })}
               onClick={() => setOpened((o) => ({ ...o, [i.key]: !open }))}
-              className="absolute right-1 grid size-8 place-items-center rounded-pill hover:bg-white/15 focus-visible:outline-on-secondary"
+              className="absolute right-1 grid size-7 place-items-center rounded-sm hover:bg-white/15 focus-visible:outline-on-secondary"
             >
               <ChevronDown className={cn('size-4 transition-transform', open && 'rotate-180')} aria-hidden />
             </button>
           </div>
           {open && (
-            <ul id={subId} className="flex flex-col gap-1">
+            <ul id={subId} className="flex flex-col gap-0.5">
               {children.map((c) => (
                 <li key={c.tab}>
                   <NavLink
@@ -93,7 +93,7 @@ export function SidebarNav({ can, collapsed = false, onNavigate, badges = {} }: 
   };
 
   return (
-    <nav aria-label={t('common.menu')} className="flex flex-col gap-1">
+    <nav aria-label={t('common.menu')} className="flex flex-col gap-0.5">
       {main.map(link)}
       {system.length > 0 && <div className={cn('px-3 pb-1 pt-3 text-caption text-on-secondary-muted', collapsed && 'sr-only')}>{t('nav.system')}</div>}
       {system.map(link)}
@@ -107,7 +107,7 @@ export function Brand({ collapsed = false }: { collapsed?: boolean }) {
   const { t } = useTranslation();
   return (
     <div className={cn('flex items-center gap-3 px-2 pb-4 pt-2 [@media(max-height:760px)]:pb-3 [@media(max-height:760px)]:pt-0', collapsed && 'justify-center px-0')}>
-      <img src="/systory-logo.jpg" alt="Systory" className="size-10 shrink-0 rounded-sm bg-white object-contain" />
+      <img src="/systory-logo.jpg" alt="Systory" className="size-9 shrink-0 rounded-sm bg-white object-contain" />
       {!collapsed && (
         <span className="min-w-0">
           <b className="block truncate text-body font-bold text-on-secondary">{t('nav.productName')}</b>

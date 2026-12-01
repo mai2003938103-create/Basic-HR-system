@@ -6,11 +6,11 @@ colors:
   systory-working-teal-dark: "#2ba495"
   gradient-teal-start: "#046262"
   gradient-teal-end: "#167a78"
-  soft-green-neutral: "#f4f7f6"
+  soft-green-neutral: "#f5f7f7"
   soft-green-neutral-dark: "#071c1b"
   card-white: "#ffffff"
   card-green-dark: "#0e2b29"
-  sunken-surface: "#eaf2f0"
+  sunken-surface: "#f0f4f3"
   sunken-surface-dark: "#133532"
   primary-ink: "#0f2523"
   primary-ink-dark: "#e4f1ef"
@@ -88,26 +88,26 @@ components:
     backgroundColor: "{colors.systory-working-teal}"
     textColor: "var(--on-primary)"
     typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    height: "40px"
-    padding: "0 24px"
+    rounded: "{rounded.sm}"
+    height: "36px"
+    padding: "0 16px"
   button-outline:
     backgroundColor: "var(--surface-card)"
     textColor: "var(--ink)"
     typography: "{typography.label}"
-    rounded: "{rounded.pill}"
-    height: "40px"
-    padding: "0 24px"
+    rounded: "{rounded.sm}"
+    height: "36px"
+    padding: "0 16px"
   card:
     backgroundColor: "var(--surface-card)"
     rounded: "{rounded.md}"
-    padding: "24px"
+    padding: "20px"
   input:
     backgroundColor: "var(--surface-card)"
     textColor: "var(--ink)"
     typography: "{typography.body}"
     rounded: "{rounded.sm}"
-    height: "40px"
+    height: "36px"
     padding: "0 12px"
   navigation:
     backgroundColor: "var(--secondary)"
@@ -134,7 +134,7 @@ components:
 
 **Creative North Star: "The Trusted Teal Ledger"**
 
-ລະບົບນີ້ຄວນຮູ້ສຶກສະຫງົບ, ແຈ້ງຊັດ ແລະ ໜ້າເຊື່ອຖື ຄືລະບົບບັນຊີທີ່ຈັດລະບຽບດີ. ເນື້ອຫາ ແລະ ສະຖານະຕ້ອງອ່ານງ່າຍ, ຂໍ້ມູນສຳຄັນຈັດລຽງໃຫ້ສະແກນເບິ່ງໄດ້ໄວ, ແລະ ສີແບຣນໃຊ້ຢ່າງພໍດີ. ອັດລັກຂອງ Systory ຢູ່ໃນສີຂຽວຄາມ, ພື້ນຜິວໂທນຂຽວເຢັນ ແລະ ການຈັດວາງທີ່ຄາດເດົາໄດ້; ບໍ່ໃຫ້ການຕົກແຕ່ງແຂ່ງຂັນກັບວຽກ.
+ລະບົບນີ້ຄວນຮູ້ສຶກສະຫງົບ, ແຈ້ງຊັດ ແລະ ໜ້າເຊື່ອຖື ຄືລະບົບບັນຊີທີ່ຈັດລະບຽບດີ, ໃນຮູບແບບ SaaS admin ທີ່ທັນສະໄໝ: ພື້ນຜິວເປັນກາງ, ເສັ້ນຂອບບາງ, ມຸມ 8px ແລະ ຄວາມໜາແໜ້ນພໍດີສຳລັບວຽກທຸກມື້. ເນື້ອຫາ ແລະ ສະຖານະຕ້ອງອ່ານງ່າຍ, ຂໍ້ມູນສຳຄັນຈັດລຽງໃຫ້ສະແກນເບິ່ງໄດ້ໄວ, ແລະ ສີແບຣນໃຊ້ຢ່າງພໍດີ. ອັດລັກຂອງ Systory ຢູ່ໃນສີຂຽວຄາມ, ພື້ນຜິວໂທນຂຽວເຢັນ ແລະ ການຈັດວາງທີ່ຄາດເດົາໄດ້; ບໍ່ໃຫ້ການຕົກແຕ່ງແຂ່ງຂັນກັບວຽກ.
 
 ຮອງຮັບວຽກປະຈຳວັນຂອງພະນັກງານຜ່ານມືຖື ແລະ ວຽກຈັດການລະອຽດຂອງ HR ຜ່ານ desktop. ທຸກອົງປະກອບຄວນຊັດເຈນ, ໃຊ້ງານໄດ້ຈິງ, ແລະ ຮອງຮັບພາສາລາວທີ່ມີສະຫຼະ/ວັນນະຍຸດຊ້ອນກັນໂດຍບໍ່ຖືກຕັດ.
 
@@ -157,11 +157,11 @@ components:
 - **Primary Tint** (`--primary-tint`, light `#e3f2f0`; dark `#0f3f3b`): ລາຍການທີ່ເລືອກ, ຂໍ້ຄວາມແຈ້ງ ແລະ ສ່ວນເນັ້ນຂໍ້ມູນ.
 
 ### Neutral
-- **Soft Green Neutral** (`--surface-100`, light `#f4f7f6`; dark `#071c1b`): ພື້ນຫຼັງໜ້າ.
+- **Soft Neutral** (`--surface-100`, light `#f5f7f7`; dark `#071c1b`): ພື້ນຫຼັງໜ້າ, ຫົວຕາຕະລາງ ແລະ hover ຂອງແຖວ.
 - **Card Surface** (`--surface-card`, light `#ffffff`; dark `#0e2b29`): card, header, form field ແລະ dialog.
-- **Sunken Surface** (`--surface-sunken`, light `#eaf2f0`; dark `#133532`): ຫົວຕາຕະລາງ, hover, ສະຖານະ disabled.
+- **Sunken Surface** (`--surface-sunken`, light `#f0f4f3`; dark `#133532`): hover ຂອງປຸ່ມ ແລະ ເມນູ, ສະຖານະ disabled.
 - **Ink** (`--ink`, light `#0f2523`; dark `#e4f1ef`) ແລະ **Muted Ink** (`--ink-muted`, light `#4a605e`; dark `#9bb5b1`): ຂໍ້ຄວາມຫຼັກ ແລະ ຂໍ້ຄວາມຮອງ.
-- **Hairline** (`--border`, light `#d3e3e0`; dark `#22453f`) ແລະ **Control Border** (`--border-strong`, light `#778d8a`; dark `#5e8580`): ເສັ້ນແບ່ງບາງ ແລະ ຂອບຄວບຄຸມ.
+- **Hairline** (`--border`, light `#e1e8e7`; dark `#22453f`) ແລະ **Control Border** (`--border-strong`, light `#778d8a`; dark `#5e8580`): ເສັ້ນແບ່ງບາງ ແລະ ຂອບຄວບຄຸມ.
 
 ### Tertiary
 - **Logo Burgundy** (`--accent`, light `#81121b`; dark `#f0a0a4`): ຈຸດສີນ້ອຍໆຂອງແບຣນ ເຊັ່ນອັກສອນໃນ avatar.
@@ -208,7 +208,7 @@ components:
 - ເນື້ອຫາຫຼັກກວ້າງສູງສຸດ 1400px ແລະ ຈັດຕິດຊ້າຍ (ຕິດກັບ sidebar, ບໍ່ຈັດກາງຈໍ); padding 16px ໃນມືຖື ແລະ 24px ຕັ້ງແຕ່ tablet ຂຶ້ນໄປ, ເທົ່າກັບ header ເພື່ອໃຫ້ຂອບຊ້າຍກົງກັນ.
 - ໜ້າລາຍການໃຊ້ `ListToolbar`: ຊ່ອງຄົ້ນຫາ ແລະ ຕົວກອງຢູ່ຊ້າຍ, ປຸ່ມເພີ່ມຢູ່ຂວາ, ໃນແຖວດຽວເທິງກາດຕາຕະລາງ.
 - App shell ມີ sidebar 248px ຕັ້ງແຕ່ 1024px ຂຶ້ນໄປ; ປັບເປັນ icon rail 72px ໃນຊ່ວງ 768–1023px; ຕ່ຳກວ່າ 768px ໃຊ້ drawer ກວ້າງ 280px.
-- Header ສູງ 64px ແລະ sticky. ໜ້າທົ່ວໄປຈັດເປັນ PageHeader → ສະຖິຕິຖ້າມີ → card/ເນື້ອຫາ.
+- Header ສູງ 56px ແລະ sticky. ໜ້າທົ່ວໄປຈັດເປັນ PageHeader → ສະຖິຕິຖ້າມີ → card/ເນື້ອຫາ.
 - ແຖວສະຖິຕິໃຊ້ 4 columns ໃນຈໍກວ້າງ, 2 columns ໃນຈໍກາງ, 1 column ໃນຈໍແຄບ; dashboard ຄົງ 2 columns ໃນມືຖື.
 - ຕາຕະລາງກວ້າງເລື່ອນພາຍໃນ card ແທນການເຮັດໃຫ້ໜ້າຈໍທັງໜ້າເລື່ອນແນວນອນ.
 
@@ -217,25 +217,26 @@ components:
 ໃຊ້ຄວາມຕ່າງຂອງສີພື້ນ ແລະ ເສັ້ນຂອບເປັນຫຼັກ. ໃນ light theme card ມີເງົາບາງໆພ້ອມ hairline; ໃນ dark theme card ບໍ່ມີເງົາ ແລະ ໃຊ້ contrast ຂອງພື້ນຜິວແທນ. Dialog, dropdown, popover ໃຊ້ເງົາ overlay ທີ່ເຫັນຊັດກວ່າ. ພື້ນຫຼັງ overlay ມືດດ້ວຍສີດຳ 40%.
 
 ### Shadow Vocabulary
-- **Card (light):** `0 1px 2px rgba(4,98,98,0.06), 0 1px 3px rgba(4,98,98,0.08)`.
+- **Card (light):** `0 1px 2px rgba(16,40,38,0.05)`.
 - **Card (dark):** `none`; ອີງໃສ່ surface ແລະ border.
-- **Overlay (light):** `0 12px 32px rgba(4,98,98,0.16)`.
+- **Overlay (light):** `0 12px 32px -8px rgba(16,40,38,0.18), 0 2px 6px rgba(16,40,38,0.06)`.
 - **Overlay (dark):** `0 12px 32px rgba(0,0,0,0.5)`.
 
 **The Quiet Resting Surface Rule.** ເກັບເງົາທີ່ໜັກໄວ້ໃຫ້ overlay; card ແລະ ໜ້າທຳງານບໍ່ຄວນເບິ່ງຄືລອຍເດັ່ນຕະຫຼອດເວລາ.
 
 ## Shapes
 
-- ປຸ່ມ, navigation item, badge ແລະ avatar ໃຊ້ຮູບຊົງ pill (`999px`).
-- Input, select, checkbox, banner ແລະ icon tile ໃຊ້ມຸມ 8px; card, dialog, dropdown ແລະ popover ໃຊ້ 12px.
+- ປຸ່ມ, navigation item, input, select, checkbox, banner ແລະ icon tile ໃຊ້ມຸມ 8px.
+- Badge, avatar ແລະ switch ເທົ່ານັ້ນ ທີ່ໃຊ້ຮູບຊົງ pill (`999px`).
+- Card, dialog, dropdown ແລະ popover ໃຊ້ 12px.
 - ຂອບ card ແລະຕາຕະລາງເປັນເສັ້ນບາງໂທນຂຽວ; control ໃຊ້ border ເຂັ້ມຂຶ້ນເພື່ອໃຫ້ຂອບເຫັນຊັດ.
 - ໃຊ້ຮູບຊົງສີ່ຫຼ່ຽມແຈສາກເທົ່ານັ້ນໃນກຣາຟິກແບຣນທີ່ອີງຕາມໂລໂກ້.
 
 ## Components
 
 ### Buttons
-- **ລັກສະນະ:** ຄວບຄຸມງ່າຍ ແລະ ສຸພາບ; ຮູບຊົງ pill ບອກຂອບເຂດການກົດໄດ້ຊັດ.
-- **Primary:** ພື້ນ `primary`, ຂໍ້ຄວາມ `on-primary`, ສູງ 40px ແລະ padding ຂ້າງ 24px.
+- **ລັກສະນະ:** ຄວບຄຸມງ່າຍ ແລະ ສຸພາບ; ມຸມ 8px ແບບ SaaS admin.
+- **Primary:** ພື້ນ `primary`, ຂໍ້ຄວາມ `on-primary`, ສູງ 36px (ນ້ອຍ 32px) ແລະ padding ຂ້າງ 16px; icon 16px.
 - **Hover / Focus:** hover ເປັນ `primary-hover`; focus ໃຊ້ outline 2px ແລະ offset 2px.
 - **Outline:** ພື້ນ card, ຂອບ `border-strong`, ຂໍ້ຄວາມ `ink`; hover ເປັນ `surface-sunken`.
 - **Ghost / Subtle:** ບໍ່ເນັ້ນພື້ນໃນສະພາບປົກກະຕິ; hover ໃຊ້ tint ຫຼື surface ເບົາ.
@@ -249,16 +250,17 @@ components:
 - **Corner Style:** 12px.
 - **Background:** `surface-card` ຢູ່ເທິງ `surface-100`.
 - **Shadow Strategy:** ຕາມ Elevation & Depth; ໃຊ້ hairline `border` ທັງສອງ theme.
-- **Internal Padding:** 24px ໂດຍທົ່ວໄປ; dashboard card ຫຼຸດເປັນ 16px ໃນຈໍນ້ອຍ.
+- **Internal Padding:** 20px; ຕາຕະລາງໃຊ້ຂອບຊ້າຍ-ຂວາ 20px ເທົ່າກັນ. ຫົວຕາຕະລາງໃຊ້ພື້ນ `surface-100` ພ້ອມເສັ້ນລຸ່ມ.
+- **Stat card:** ປ້າຍຢູ່ຊ້າຍ, icon tile 36px ຢູ່ຂວາ, ຕົວເລກຢູ່ລຸ່ມ.
 
 ### Inputs / Fields
-- **Style:** ສູງ 40px, padding ນອນ 12px, ມຸມ 8px, ພື້ນ `surface-card`, ຂອບ `border-strong`.
+- **Style:** ສູງ 36px, padding ນອນ 12px, ມຸມ 8px, ພື້ນ `surface-card`, ຂອບ `border-strong`.
 - **Focus:** outline 2px ສີ `focus-ring`, offset 2px.
 - **Error / Disabled:** error ປ່ຽນຂອບເປັນ danger; disabled ໃຊ້ `surface-sunken` ແລະ `ink-muted`.
 
 ### Navigation
-- **Style:** sidebar/mobile drawer ໃຊ້ gradient ຂຽວຄາມ ແລະ ລາຍການ pill ສູງ 40px.
-- **Active:** ພື້ນ `surface-card`, ຂໍ້ຄວາມ `primary-hover`, ນ້ຳໜັກເຄິ່ງໜາ.
+- **Style:** sidebar/mobile drawer ໃຊ້ gradient ຂຽວຄາມ ແລະ ລາຍການມຸມ 8px ສູງ 36px.
+- **Active:** ພື້ນຂາວໂປ່ງແສງ 15%, ຂໍ້ຄວາມຂາວເຕັມ, ນ້ຳໜັກເຄິ່ງໜາ.
 - **Inactive / Hover:** ຂໍ້ຄວາມອ່ອນສີຂາວ; hover ໃຊ້ພື້ນຂາວໂປ່ງແສງ.
 - **Responsive:** sidebar ເຕັມ 248px, icon rail 72px, ຫຼື drawer 280px ຕາມຂະໜາດຈໍ.
 

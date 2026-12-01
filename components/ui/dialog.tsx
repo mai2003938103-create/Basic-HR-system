@@ -24,7 +24,7 @@ export const DialogContent = forwardRef<ElementRef<typeof D.Content>, ComponentP
           {...props}
         >
           {children}
-          <D.Close className="absolute right-3 top-3 rounded-pill p-2 text-ink-muted hover:bg-surface-sunken hover:text-ink" aria-label={t('common.close')}>
+          <D.Close className="absolute right-3 top-3 rounded-sm p-2 text-ink-muted hover:bg-surface-sunken hover:text-ink" aria-label={t('common.close')}>
             <X className="size-4" />
           </D.Close>
         </D.Content>

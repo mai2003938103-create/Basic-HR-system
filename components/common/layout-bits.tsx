@@ -75,15 +75,15 @@ export function DashboardCard({ label, value, icon: Icon, tone = 'primary', meta
     featured: 'bg-surface-card text-primary-hover',
   }[tone];
   const body = (
-    // Icon sits beside the label so the value and meta get the card's full width (kip amounts are long).
-    <div data-testid="stat-card" className={cn('flex h-full min-w-0 flex-col gap-1 rounded-md border p-4 transition-shadow', featured ? 'border-transparent bg-brand text-on-secondary' : 'border-border bg-surface-card shadow-card', to && 'hover:shadow-overlay')}>
-      <div className={cn('flex items-center gap-2 text-label', featured ? 'text-on-secondary-muted' : 'text-ink-muted')}>
-        <span className={cn('grid size-8 shrink-0 place-items-center rounded-sm', tile)}>
-          <Icon className="size-4" aria-hidden />
+    // Label and icon share the top row so the value and meta get the card's full width (kip amounts are long).
+    <div data-testid="stat-card" className={cn('flex h-full min-w-0 flex-col gap-2 rounded-md border p-5 transition-shadow', featured ? 'border-transparent bg-brand text-on-secondary' : 'border-border bg-surface-card shadow-card', to && 'hover:shadow-overlay')}>
+      <div className="flex items-start justify-between gap-3">
+        <span className={cn('min-w-0 text-label', featured ? 'text-on-secondary-muted' : 'text-ink-muted')}>{label}</span>
+        <span className={cn('grid size-9 shrink-0 place-items-center rounded-sm', tile)}>
+          <Icon className="size-[18px]" aria-hidden />
         </span>
-        <span className="min-w-0">{label}</span>
       </div>
-      <div className="tabular mt-1 text-stat-value">{value}</div>
+      <div className="tabular text-stat-value">{value}</div>
       {meta && <div className={cn('text-body-sm', featured ? 'text-on-secondary-muted' : 'text-ink-muted')}>{meta}</div>}
     </div>
   );

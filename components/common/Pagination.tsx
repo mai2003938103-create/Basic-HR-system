@@ -9,7 +9,7 @@ export function Pagination({ page, pageSize, total, onPageChange }: { page: numb
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   return (
-    <nav aria-label="pagination" className="flex items-center justify-between gap-3 border-t border-border px-4 py-3 text-body-sm text-ink-muted">
+    <nav aria-label="pagination" className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-body-sm text-ink-muted">
       <span className="tabular">{t('common.showing', { from, to, total })}</span>
       <div className="flex items-center gap-1">
         <Button variant="outline" size="iconSm" aria-label={t('common.previous')} disabled={page <= 1} onClick={() => onPageChange(page - 1)}>

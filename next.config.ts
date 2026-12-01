@@ -9,8 +9,8 @@ const projectRoot = path.dirname(fileURLToPath(import.meta.url));
 const config: NextConfig = {
   output: 'standalone',
   reactStrictMode: true,
-  // The dev-only "N" badge sat on top of the sidebar's last menu items.
-  devIndicators: { position: 'bottom-right' },
+  // The dev-only "N" badge covered the sidebar menu and, bottom right, the table pagination.
+  devIndicators: false,
   turbopack: {
     root: path.resolve(projectRoot, '..'),
   },

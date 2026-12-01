@@ -52,7 +52,7 @@ export function DataTable<T extends { id: string }>(p: DataTableProps<T>) {
       {!phoneCards && <div className="relative overflow-x-auto">
         <table className="w-full border-collapse text-left text-body">
           <thead>
-            <tr className="bg-surface-sunken">
+            <tr className="border-b border-border bg-surface-100">
               {p.columns.map((c) => {
                 const active = sortField === c.key;
                 const Icon = !active ? ArrowUpDown : sortDir === 'asc' ? ArrowUp : ArrowDown;
@@ -61,7 +61,7 @@ export function DataTable<T extends { id: string }>(p: DataTableProps<T>) {
                     key={c.key}
                     scope="col"
                     aria-sort={active ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-                    className={cn('whitespace-nowrap px-4 py-3 text-caption text-ink-muted first:pl-6 last:pr-6', c.align === 'right' && 'text-right', c.className)}
+                    className={cn('whitespace-nowrap px-4 py-2.5 text-caption text-ink-muted first:pl-5 last:pr-5', c.align === 'right' && 'text-right', c.className)}
                   >
                     {c.sortable ? (
                       <button type="button" onClick={() => toggle(c.key)} className="inline-flex items-center gap-1 rounded-sm hover:text-ink">
@@ -82,10 +82,10 @@ export function DataTable<T extends { id: string }>(p: DataTableProps<T>) {
               <tr
                 key={r.id}
                 onClick={p.onRowClick ? () => p.onRowClick!(r) : undefined}
-                className={cn('border-t border-border hover:bg-surface-sunken', p.onRowClick && 'cursor-pointer')}
+                className={cn('border-t border-border first:border-t-0 hover:bg-surface-100', p.onRowClick && 'cursor-pointer')}
               >
                 {p.columns.map((c) => (
-                  <td key={c.key} className={cn('px-4 py-2.5 align-middle first:pl-6 last:pr-6', c.align === 'right' && 'whitespace-nowrap text-right tabular', c.className)}>
+                  <td key={c.key} className={cn('px-4 py-3 align-middle first:pl-5 last:pr-5', c.align === 'right' && 'whitespace-nowrap text-right tabular', c.className)}>
                     {c.cell ? c.cell(r) : String((r as Record<string, unknown>)[c.key] ?? '')}
                   </td>
                 ))}

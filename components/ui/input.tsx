@@ -5,7 +5,7 @@ export const fieldClass =
   'w-full rounded-sm border border-border-strong bg-surface-card px-3 text-body text-ink placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:bg-surface-sunken disabled:text-ink-muted aria-[invalid=true]:border-danger';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...props }, ref) => (
-  <input ref={ref} className={cn(fieldClass, 'h-10', className)} {...props} />
+  <input ref={ref} className={cn(fieldClass, 'h-9', className)} {...props} />
 ));
 Input.displayName = 'Input';
 

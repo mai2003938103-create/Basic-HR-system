@@ -7,7 +7,7 @@ import { fieldClass } from './input';
 export const Select = S.Root;
 export const SelectValue = S.Value;
 export const SelectTrigger = forwardRef<ElementRef<typeof S.Trigger>, ComponentPropsWithoutRef<typeof S.Trigger>>(({ className, children, ...p }, ref) => (
-  <S.Trigger ref={ref} className={cn(fieldClass, 'flex h-10 items-center justify-between gap-2 text-left data-[placeholder]:text-ink-muted [&>span]:truncate', className)} {...p}>
+  <S.Trigger ref={ref} className={cn(fieldClass, 'flex h-9 items-center justify-between gap-2 text-left data-[placeholder]:text-ink-muted [&>span]:truncate', className)} {...p}>
     {children}
     <S.Icon asChild>
       <ChevronDown className="size-4 shrink-0 text-ink-muted" />

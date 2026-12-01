@@ -87,7 +87,7 @@ export function PayrollPage() {
       </ListToolbar>
       {latest && (
         <div className="mb-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <DashboardCard icon={Banknote} label={t('payroll.latestNet')} value={<MoneyValue amount={latest.totalNet} symbol={cur.symbol} />} meta={<StatusBadge kind="payroll" value={latest.status} className="bg-surface-card" />} to={`/payroll/${latest.id}`} />
+          <DashboardCard icon={Banknote} label={t('payroll.latestNet')} value={<MoneyValue amount={latest.totalNet} symbol={cur.symbol} />} meta={<StatusBadge kind="payroll" value={latest.status} />} to={`/payroll/${latest.id}`} />
           <DashboardCard icon={ReceiptText} label={t('payroll.gross')} value={<MoneyValue amount={latest.totalGross} symbol={cur.symbol} />} meta={<><span className="block">{t('payroll.withheldTax', { amount: m(latest.totalTax) })}</span><span className="block">{t('payroll.withheldSs', { amount: m(latest.totalSsEmployee) })}</span></>} />
           <DashboardCard icon={Building2} label={t('payroll.employerCost')} value={<MoneyValue amount={latest.totalEmployerCost} symbol={cur.symbol} />} meta={t('payroll.employerCostHint')} />
           <DashboardCard icon={Users} label={t('payroll.headcount')} value={t('payroll.employeesN', { n: latest.employeeCount })} />

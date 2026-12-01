@@ -5,7 +5,7 @@ import { forwardRef, type ButtonHTMLAttributes } from 'react';
 import { cn } from '@/lib/utils';
 
 export const buttonVariants = cva(
-  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-pill text-label font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:bg-surface-sunken disabled:text-ink-muted disabled:border-transparent [&_svg]:size-[18px] [&_svg]:shrink-0',
+  'inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-sm text-label font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring disabled:pointer-events-none disabled:bg-surface-sunken disabled:text-ink-muted disabled:border-transparent [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -16,9 +16,9 @@ export const buttonVariants = cva(
         subtle: 'text-ink-muted hover:bg-surface-sunken hover:text-ink',
       },
       size: {
-        md: 'h-10 px-6',
-        sm: 'h-8 px-4 text-body-sm',
-        icon: 'h-10 w-10 p-0',
+        md: 'h-9 px-4',
+        sm: 'h-8 px-3 text-body-sm',
+        icon: 'h-9 w-9 p-0',
         iconSm: 'h-8 w-8 p-0',
       },
     },
