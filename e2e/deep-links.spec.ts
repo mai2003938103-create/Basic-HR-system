@@ -22,7 +22,7 @@ test('a protected address while signed out goes to sign-in and comes back', asyn
   await page.goto('/leave?tab=mine');
   await expect(page).toHaveURL(/\/login\?from=%2Fleave%3Ftab%3Dmine$/);
   await page.getByLabel('ອີເມວ').fill(IT_STAFF);
-  await page.getByLabel('ລະຫັດຜ່ານ').fill('Demo1234');
+  await page.getByLabel('ລະຫັດຜ່ານ', { exact: true }).fill('Demo1234');
   await page.getByRole('button', { name: 'ເຂົ້າສູ່ລະບົບ' }).click();
   await expect(page).toHaveURL(/\/leave\?tab=mine$/);
 });

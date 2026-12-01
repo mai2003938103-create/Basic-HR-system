@@ -9,7 +9,7 @@ export const EMPLOYEE = 'emp0007@demo.systory.la';
 export async function login(page: Page, email: string, password = DEMO_PASSWORD) {
   await page.goto('/login');
   await page.getByLabel('ອີເມວ').fill(email);
-  await page.getByLabel('ລະຫັດຜ່ານ').fill(password);
+  await page.getByLabel('ລະຫັດຜ່ານ', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'ເຂົ້າສູ່ລະບົບ' }).click();
   await expect(page).not.toHaveURL(/\/login$/);
 }
